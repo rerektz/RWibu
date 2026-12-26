@@ -155,11 +155,17 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         ProcessLifecycleOwner.get().lifecycleScope.launch(Dispatchers.IO) {
             runCatching {
                 Injekt.get<mihon.domain.extensionrepo.novel.interactor.CreateNovelExtensionRepo>()
-                    .await("https://raw.githubusercontent.com/rerektz/plugnovindo/plugins/v3.0.0/.dist/plugins.min.json")
+                    .await(
+                        "https://raw.githubusercontent.com/rerektz/plugnovindo/plugins/v3.0.0/.dist/plugins.min.json",
+                    )
                 Injekt.get<mihon.domain.extensionrepo.manga.interactor.CreateMangaExtensionRepo>()
-                    .await("https://raw.githubusercontent.com/rerektz/rwibu-manga-extensions/repo/index.json")
+                    .await(
+                        "https://raw.githubusercontent.com/rerektz/rwibu-manga-extensions/repo/index.json",
+                    )
                 Injekt.get<mihon.domain.extensionrepo.anime.interactor.CreateAnimeExtensionRepo>()
-                    .await("https://raw.githubusercontent.com/rerektz/rwibu-anime-extensions/repo/index.min.json")
+                    .await(
+                        "https://raw.githubusercontent.com/rerektz/rwibu-anime-extensions/repo/index.min.json",
+                    )
                 prefs.edit().putBoolean("default_repos_seeded_v1", true).apply()
             }
         }

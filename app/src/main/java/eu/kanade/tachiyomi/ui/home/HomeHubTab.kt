@@ -1191,7 +1191,14 @@ object HomeHubTab : Tab {
         pagerBridge.onDiscoveryBlacklistTag = onDiscoveryBlacklistTag
         pagerBridge.onScrollSignal = onScrollSignal
 
-        val tabs = remember(sections, animeScreenModel, filmScreenModel, mangaScreenModel, novelScreenModel, pagerBridge) {
+        val tabs = remember(
+            sections,
+            animeScreenModel,
+            filmScreenModel,
+            mangaScreenModel,
+            novelScreenModel,
+            pagerBridge,
+        ) {
             sections.map { section ->
                 when (section) {
                     HomeHubSection.Anime -> TabContent(
