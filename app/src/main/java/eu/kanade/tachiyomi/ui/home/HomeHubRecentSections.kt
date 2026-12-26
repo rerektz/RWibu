@@ -65,7 +65,7 @@ internal fun HistoryRow(
     }
     val progressLabelRes = remember(section) {
         when (section) {
-            HomeHubSection.Anime -> AYMR.strings.aurora_episode_number
+            HomeHubSection.Anime, HomeHubSection.Film -> AYMR.strings.aurora_episode_number
             HomeHubSection.Manga, HomeHubSection.Novel -> AYMR.strings.aurora_chapter_number
         }
     }
@@ -186,7 +186,7 @@ internal fun RecommendationsGrid(
     }
     val recommendationFormat = remember(section) {
         when (section) {
-            HomeHubSection.Anime -> AYMR.strings.aurora_episode_progress_format
+            HomeHubSection.Anime, HomeHubSection.Film -> AYMR.strings.aurora_episode_progress_format
             HomeHubSection.Manga, HomeHubSection.Novel -> AYMR.strings.aurora_chapter_progress_format
         }
     }
@@ -288,7 +288,7 @@ internal fun RecommendationsGrid(
 
 internal fun formatProgressNumber(section: HomeHubSection, number: Double): String {
     return when (section) {
-        HomeHubSection.Anime -> formatEpisodeNumber(number)
+        HomeHubSection.Anime, HomeHubSection.Film -> formatEpisodeNumber(number)
         HomeHubSection.Manga, HomeHubSection.Novel -> formatChapterNumber(number)
     }
 }

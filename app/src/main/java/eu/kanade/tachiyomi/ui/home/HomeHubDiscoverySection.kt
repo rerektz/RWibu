@@ -746,7 +746,7 @@ internal fun HomeHubDiscoveryItem.toDiscoverySuggestion(): DiscoverySuggestion =
 
 /** Маппинг секции Home Hub в медиатип discovery (для резолва источника обложки). */
 internal fun HomeHubSection.toDiscoveryMediaType(): DiscoveryMediaType = when (this) {
-    HomeHubSection.Anime -> DiscoveryMediaType.ANIME
+    HomeHubSection.Anime, HomeHubSection.Film -> DiscoveryMediaType.ANIME
     HomeHubSection.Manga -> DiscoveryMediaType.MANGA
     HomeHubSection.Novel -> DiscoveryMediaType.NOVEL
 }

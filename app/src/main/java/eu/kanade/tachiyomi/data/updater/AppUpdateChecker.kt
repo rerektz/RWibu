@@ -104,7 +104,7 @@ internal fun shouldCommitUpdatedChangelogImmediately(
     decision: UpdatedChangelogPromptDecision,
 ): Boolean = !decision.shouldPrompt
 
-val GITHUB_REPO = "andarcanum/Tadami-Aniyomi-fork"
+val GITHUB_REPO = "rerektz/RWibu"
 
 val RELEASE_TAG: String by lazy {
     if (isPreviewBuildType) {

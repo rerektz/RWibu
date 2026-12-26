@@ -75,10 +75,10 @@ object HelpScreen : Screen() {
                         TextPreferenceWidget(
                             modifier = itemModifier,
                             title = "GitHub Issues",
-                            subtitle = "https://github.com/andarcanum/Tadami-Aniyomi-fork/issues",
+                            subtitle = "https://github.com/rerektz/RWibu/issues",
                             icon = CustomIcons.Github,
                             onPreferenceClick = {
-                                uriHandler.openUri("https://github.com/andarcanum/Tadami-Aniyomi-fork/issues")
+                                uriHandler.openUri("https://github.com/rerektz/RWibu/issues")
                             },
                         )
                     }

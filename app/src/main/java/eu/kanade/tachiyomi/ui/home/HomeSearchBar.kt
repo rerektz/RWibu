@@ -179,6 +179,7 @@ internal fun HomeSearchBarWithSourceChip(
         HomeHubSection.Anime -> stringResource(AYMR.strings.home_search_section_anime)
         HomeHubSection.Manga -> stringResource(AYMR.strings.home_search_section_manga)
         HomeHubSection.Novel -> stringResource(AYMR.strings.home_search_section_novel)
+        HomeHubSection.Film -> stringResource(AYMR.strings.label_film)
     }
 
     val searchPlaceholder = when {
@@ -833,7 +834,7 @@ private fun HomeSourceIcon(
         .clip(iconShape)
     val iconPx = with(LocalDensity.current) { 30.dp.roundToPx().coerceIn(48, 96) }
     val needsLazyIcon = section != null &&
-        (section == HomeHubSection.Anime || section == HomeHubSection.Manga) &&
+        (section == HomeHubSection.Anime || section == HomeHubSection.Manga || section == HomeHubSection.Film) &&
         item.id != -1L &&
         !item.isLocal &&
         item.iconBitmap == null &&
@@ -853,7 +854,7 @@ private fun HomeSourceIcon(
         val loaded = withContext(Dispatchers.IO) {
             runCatching {
                 val drawable = when (section) {
-                    HomeHubSection.Anime -> Injekt.get<AnimeExtensionManager>().getAppIconForSource(item.id)
+                    HomeHubSection.Anime, HomeHubSection.Film -> Injekt.get<AnimeExtensionManager>().getAppIconForSource(item.id)
                     HomeHubSection.Manga -> Injekt.get<MangaExtensionManager>().getAppIconForSource(item.id)
                     HomeHubSection.Novel, null -> null
                 }

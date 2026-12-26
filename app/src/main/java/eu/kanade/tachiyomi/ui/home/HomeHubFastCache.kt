@@ -16,6 +16,7 @@ internal class HomeHubFastCache(context: Context, section: HomeHubSection) {
             HomeHubSection.Anime -> "home_hub_cache"
             HomeHubSection.Manga -> "manga_home_hub_cache"
             HomeHubSection.Novel -> "novel_home_hub_cache"
+            HomeHubSection.Film -> "film_home_hub_cache"
         },
         Context.MODE_PRIVATE,
     )

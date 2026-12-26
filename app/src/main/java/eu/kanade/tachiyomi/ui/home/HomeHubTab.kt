@@ -137,6 +137,7 @@ internal enum class HomeHubSection {
     Anime,
     Manga,
     Novel,
+    Film,
     ;
 
     val key: String
@@ -233,7 +234,7 @@ internal fun resolveHomeHubHeroActionSpec(
     mode: HomeHeroCtaMode,
 ): HomeHubHeroActionSpec {
     val progressLabelRes = when (section) {
-        HomeHubSection.Anime -> AYMR.strings.aurora_episode_progress
+        HomeHubSection.Anime, HomeHubSection.Film -> AYMR.strings.aurora_episode_progress
         HomeHubSection.Manga, HomeHubSection.Novel -> AYMR.strings.aurora_chapter_progress
     }
     val hasProgress = progressNumber > 0.0
@@ -252,7 +253,7 @@ internal fun resolveHomeHubHeroActionSpec(
                 MR.strings.action_resume
             } else {
                 when (section) {
-                    HomeHubSection.Anime -> AYMR.strings.aurora_play
+                    HomeHubSection.Anime, HomeHubSection.Film -> AYMR.strings.aurora_play
                     HomeHubSection.Manga, HomeHubSection.Novel -> AYMR.strings.aurora_read
                 }
             }
@@ -428,6 +429,7 @@ private fun resolveHomeHubDefaultNickname(section: HomeHubSection): String {
         HomeHubSection.Anime -> stringResource(AYMR.strings.home_hub_default_nickname_anime)
         HomeHubSection.Manga -> stringResource(AYMR.strings.home_hub_default_nickname_manga)
         HomeHubSection.Novel -> stringResource(AYMR.strings.home_hub_default_nickname_novel)
+        HomeHubSection.Film -> stringResource(AYMR.strings.label_film)
     }
 }
 
@@ -806,12 +808,14 @@ object HomeHubTab : Tab {
         val showAnimeSection by uiPreferences.showAnimeSection().collectAsStateWithLifecycle()
         val showMangaSection by uiPreferences.showMangaSection().collectAsStateWithLifecycle()
         val showNovelSection by uiPreferences.showNovelSection().collectAsStateWithLifecycle()
+        val showFilmSection by uiPreferences.showFilmSection().collectAsStateWithLifecycle()
 
-        val sections = remember(showAnimeSection, showMangaSection, showNovelSection) {
+        val sections = remember(showAnimeSection, showMangaSection, showNovelSection, showFilmSection) {
             buildList {
                 if (showAnimeSection) add(HomeHubSection.Anime)
                 if (showMangaSection) add(HomeHubSection.Manga)
                 if (showNovelSection) add(HomeHubSection.Novel)
+                if (showFilmSection) add(HomeHubSection.Film)
             }.ifEmpty { listOf(HomeHubSection.Anime) }
         }
 
@@ -845,11 +849,13 @@ object HomeHubTab : Tab {
 
         val profileSection = resolveHomeHubProfileSection(sections, selectedSection)
         val animeScreenModel = HomeHubTab.rememberScreenModel { HomeHubScreenModel() }
+        val filmScreenModel = HomeHubTab.rememberScreenModel("film") { HomeHubScreenModel() }
         val mangaScreenModel = HomeHubTab.rememberScreenModel { MangaHomeHubScreenModel() }
         val novelScreenModel = HomeHubTab.rememberScreenModel { NovelHomeHubScreenModel() }
 
         val profileScreenModel = when (profileSection) {
             HomeHubSection.Anime -> animeScreenModel
+            HomeHubSection.Film -> filmScreenModel
             HomeHubSection.Manga -> mangaScreenModel
             HomeHubSection.Novel -> novelScreenModel
         }
@@ -1026,7 +1032,7 @@ object HomeHubTab : Tab {
         LaunchedEffect(selectedSection, profileSection, profileScreenModel) {
             if (profileSection != selectedSection) return@LaunchedEffect
             val mediaType = when (selectedSection) {
-                HomeHubSection.Anime -> tachiyomi.domain.discovery.model.DiscoveryMediaType.ANIME
+                HomeHubSection.Anime, HomeHubSection.Film -> tachiyomi.domain.discovery.model.DiscoveryMediaType.ANIME
                 HomeHubSection.Manga -> tachiyomi.domain.discovery.model.DiscoveryMediaType.MANGA
                 HomeHubSection.Novel -> tachiyomi.domain.discovery.model.DiscoveryMediaType.NOVEL
             }
@@ -1185,7 +1191,7 @@ object HomeHubTab : Tab {
         pagerBridge.onDiscoveryBlacklistTag = onDiscoveryBlacklistTag
         pagerBridge.onScrollSignal = onScrollSignal
 
-        val tabs = remember(sections, animeScreenModel, mangaScreenModel, novelScreenModel, pagerBridge) {
+        val tabs = remember(sections, animeScreenModel, filmScreenModel, mangaScreenModel, novelScreenModel, pagerBridge) {
             sections.map { section ->
                 when (section) {
                     HomeHubSection.Anime -> TabContent(
@@ -1257,6 +1263,31 @@ object HomeHubTab : Tab {
                                 scrollResetToken = pagerBridge.scrollResetToken,
                                 onScrollSignal = pagerBridge.onScrollSignal,
                                 providedScreenModel = novelScreenModel,
+                            )
+                        },
+                    )
+                    HomeHubSection.Film -> TabContent(
+                        titleRes = AYMR.strings.label_film,
+                        searchEnabled = true,
+                        content = { contentPadding, _ ->
+                            AnimeHomeHub(
+                                contentPadding = contentPadding,
+                                searchQuery = pagerBridge.animeSearchQuery,
+                                heroCtaMode = pagerBridge.heroCtaMode,
+                                recentCardMode = pagerBridge.recentCardMode,
+                                heroMode = pagerBridge.heroMode,
+                                hiddenSnackbar = pagerBridge.hiddenSnackbar,
+                                onUndoHidden = { pagerBridge.onUndoHidden() },
+                                onDiscoveryLongClick = { pagerBridge.onDiscoveryHide(it) },
+                                onDiscoveryBlacklistTag = { item, tag, count ->
+                                    pagerBridge.onDiscoveryBlacklistTag(item, tag, count)
+                                },
+                                onDiscoveryItemFocused = { filmScreenModel.markDiscoveryItemShown(it) },
+                                activeSection = pagerBridge.activeSection,
+                                scrollResetToken = pagerBridge.scrollResetToken,
+                                onScrollSignal = pagerBridge.onScrollSignal,
+                                providedScreenModel = filmScreenModel,
+                                section = HomeHubSection.Film,
                             )
                         },
                     )

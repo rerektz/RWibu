@@ -149,6 +149,22 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
     @SuppressLint("LaunchActivityFromNotification")
     @OptIn(DelicateCoilApi::class)
+    private fun seedDefaultExtensionRepos() {
+        val prefs = getSharedPreferences("rwibu_seed_prefs", MODE_PRIVATE)
+        if (prefs.getBoolean("default_repos_seeded_v1", false)) return
+        ProcessLifecycleOwner.get().lifecycleScope.launch(Dispatchers.IO) {
+            runCatching {
+                Injekt.get<mihon.domain.extensionrepo.novel.interactor.CreateNovelExtensionRepo>()
+                    .await("https://raw.githubusercontent.com/rerektz/plugnovindo/plugins/v3.0.0/.dist/plugins.min.json")
+                Injekt.get<mihon.domain.extensionrepo.manga.interactor.CreateMangaExtensionRepo>()
+                    .await("https://raw.githubusercontent.com/rerektz/rwibu-manga-extensions/repo/index.json")
+                Injekt.get<mihon.domain.extensionrepo.anime.interactor.CreateAnimeExtensionRepo>()
+                    .await("https://raw.githubusercontent.com/rerektz/rwibu-anime-extensions/repo/index.min.json")
+                prefs.edit().putBoolean("default_repos_seeded_v1", true).apply()
+            }
+        }
+    }
+
     override fun onCreate() {
         val minLogPriority = if (
             BuildConfig.DEBUG ||
@@ -195,6 +211,10 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             } catch (e: Throwable) {
                 logcat(LogPriority.ERROR) { "Failed to warm up WebView user agent: ${e.message}" }
             }
+        }
+
+        if (isMainProcess) {
+            seedDefaultExtensionRepos()
         }
 
         // Modules were imported in attachBaseContext (see bootstrapInjektModules) so the DI

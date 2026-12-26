@@ -677,7 +677,7 @@ internal fun buildAboutFooterSections(): List<AboutFooterLinkSection> {
                 AboutFooterLink(
                     label = AboutFooterLinkLabel.Tadami,
                     icon = AboutFooterLinkIcon.Github,
-                    url = "https://github.com/andarcanum/Tadami-Aniyomi-fork",
+                    url = "https://github.com/rerektz/RWibu",
                 ),
                 AboutFooterLink(
                     label = AboutFooterLinkLabel.TelegramChannel,

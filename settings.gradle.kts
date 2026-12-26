@@ -62,7 +62,7 @@ plugins {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "Tadami"
+rootProject.name = "RWibu"
 include(":app")
 include(":core-metadata")
 include(":core:archive")

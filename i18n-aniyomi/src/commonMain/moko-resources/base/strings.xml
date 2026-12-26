@@ -547,6 +547,7 @@
     <string name="label_anime">Anime</string>
     <string name="label_manga">Manga</string>
     <string name="label_novel">Novel</string>
+    <string name="label_film">Film</string>
     <string name="label_novel_library">Novel library</string>
     <string name="novel_library_import_epub">Import book</string>
     <string name="novel_library_import_result">Imported %1$d of %2$d books</string>
@@ -1595,7 +1596,7 @@
     <string name="season_settings">Season settings</string>
     <string name="pref_backup_flags">Backup options</string>
     <!-- Cloud Sync / Google Drive -->
-    <string name="app_name_snake" translatable="false">tadami</string>
+    <string name="app_name_snake" translatable="false">rwibu</string>
     <string name="cloud_sync">Cloud Sync</string>
     <string name="google_drive">Google Drive</string>
     <string name="pref_google_drive_sign_in">Sign in</string>
