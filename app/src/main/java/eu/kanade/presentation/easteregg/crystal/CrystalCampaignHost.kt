@@ -118,6 +118,8 @@ internal fun CrystalCampaignHost(
     startupSettled: Boolean,
     incognito: Boolean,
 ) {
+    // Removed from RWibu build.
+    return
     val manager = remember { Injekt.get<CrystalMemorialManager>() }
     val saved by manager.state.collectAsStateWithLifecycle(initialValue = CrystalMemorialState())
     val conditions = rememberCrystalCampaignConditions(

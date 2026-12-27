@@ -151,22 +151,50 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     @OptIn(DelicateCoilApi::class)
     private fun seedDefaultExtensionRepos() {
         val prefs = getSharedPreferences("rwibu_seed_prefs", MODE_PRIVATE)
-        if (prefs.getBoolean("default_repos_seeded_v1", false)) return
+        if (prefs.getBoolean("default_repos_seeded_v2", false)) return
         ProcessLifecycleOwner.get().lifecycleScope.launch(Dispatchers.IO) {
-            runCatching {
+            val novelOk = runCatching {
                 Injekt.get<mihon.domain.extensionrepo.novel.interactor.CreateNovelExtensionRepo>()
                     .await(
-                        "https://raw.githubusercontent.com/rerektz/plugnovindo/plugins/v3.0.0/.dist/plugins.min.json",
+                        url = "https://raw.githubusercontent.com/rerektz/plugnovindo/plugins/v3.0.0/.dist/plugins.min.json",
+                        displayName = "RWibu Novel",
+                        forceLocalInsert = true,
                     )
+            }.onFailure {
+                logcat(LogPriority.WARN, it) { "Failed to seed novel repo" }
+            }.isSuccess
+
+            val mangaOk = runCatching {
                 Injekt.get<mihon.domain.extensionrepo.manga.interactor.CreateMangaExtensionRepo>()
                     .await(
-                        "https://raw.githubusercontent.com/rerektz/rwibu-manga-extensions/repo/index.json",
+                        indexUrl = "https://raw.githubusercontent.com/rerektz/rwibu-manga-extensions/repo/index.json",
+                        displayName = "RWibu Manga",
+                        forceLocalInsert = true,
                     )
+            }.onFailure {
+                logcat(LogPriority.WARN, it) { "Failed to seed manga repo" }
+            }.isSuccess
+
+            val animeOk = runCatching {
                 Injekt.get<mihon.domain.extensionrepo.anime.interactor.CreateAnimeExtensionRepo>()
                     .await(
-                        "https://raw.githubusercontent.com/rerektz/rwibu-anime-extensions/repo/index.min.json",
+                        indexUrl = "https://raw.githubusercontent.com/rerektz/rwibu-anime-extensions/repo/index.min.json",
+                        displayName = "RWibu Anime & Film",
+                        forceLocalInsert = true,
                     )
-                prefs.edit().putBoolean("default_repos_seeded_v1", true).apply()
+            }.onFailure {
+                logcat(LogPriority.WARN, it) { "Failed to seed anime/film repo" }
+            }.isSuccess
+
+            if (novelOk && mangaOk && animeOk) {
+                prefs.edit().putBoolean("default_repos_seeded_v2", true).apply()
+            }
+
+            runCatching {
+                Injekt.get<eu.kanade.tachiyomi.extension.anime.AnimeExtensionManager>().findAvailableExtensions()
+            }
+            runCatching {
+                Injekt.get<eu.kanade.tachiyomi.extension.manga.MangaExtensionManager>().findAvailableExtensions()
             }
         }
     }

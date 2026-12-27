@@ -68,16 +68,18 @@ internal class MediaModesStep : OnboardingStep {
         val showAnimePref = uiPreferences.showAnimeSection()
         val showMangaPref = uiPreferences.showMangaSection()
         val showNovelPref = uiPreferences.showNovelSection()
+        val showFilmPref = uiPreferences.showFilmSection()
 
         val showAnime by showAnimePref.collectAsState()
         val showManga by showMangaPref.collectAsState()
         val showNovel by showNovelPref.collectAsState()
+        val showFilm by showFilmPref.collectAsState()
 
         val colors = AuroraTheme.colors
 
         // Enforce that at least one is complete
-        LaunchedEffect(showAnime, showManga, showNovel) {
-            _isComplete = showAnime || showManga || showNovel
+        LaunchedEffect(showAnime, showManga, showNovel, showFilm) {
+            _isComplete = showAnime || showManga || showNovel || showFilm
         }
 
         Column(
@@ -132,8 +134,21 @@ internal class MediaModesStep : OnboardingStep {
                     selected = showNovel,
                     onClick = {
                         val nextVal = !showNovel
-                        if (showAnime || showManga || nextVal) {
+                        if (showAnime || showManga || nextVal || showFilm) {
                             showNovelPref.set(nextVal)
+                        }
+                    },
+                )
+
+                MediaModeCard(
+                    title = "Film",
+                    subtitle = "Movies and series",
+                    icon = Icons.Default.PlayCircle,
+                    selected = showFilm,
+                    onClick = {
+                        val nextVal = !showFilm
+                        if (showAnime || showManga || showNovel || nextVal) {
+                            showFilmPref.set(nextVal)
                         }
                     },
                 )
