@@ -85,7 +85,7 @@ data object BrowseTab : Tab {
         val screen = when (resolveInitialSection()) {
             BrowseSection.Manga -> GlobalMangaSearchScreen()
             BrowseSection.Novel -> GlobalNovelSearchScreen()
-            BrowseSection.Anime, BrowseSection.Film -> GlobalAnimeSearchScreen()
+            BrowseSection.Anime -> GlobalAnimeSearchScreen()
         }
         // BGS-12: re-tapping Browse while the matching global search is already on top used to
         // push another copy (identical screens stacked, each running a full fan-out search on
@@ -103,7 +103,6 @@ data object BrowseTab : Tab {
             showAnimeSection = uiPreferences.showAnimeSection().get(),
             showMangaSection = uiPreferences.showMangaSection().get(),
             showNovelSection = uiPreferences.showNovelSection().get(),
-            showFilmSection = uiPreferences.showFilmSection().get(),
         )
         val stored = userProfilePreferences.browseLastSection().get()
         return enabled.firstOrNull { it.name.equals(stored, ignoreCase = true) }
@@ -121,20 +120,17 @@ data object BrowseTab : Tab {
         Anime,
         Manga,
         Novel,
-        Film,
     }
 
     internal fun buildBrowseSections(
         showAnimeSection: Boolean,
         showMangaSection: Boolean,
         showNovelSection: Boolean,
-        showFilmSection: Boolean = true,
     ): List<BrowseSection> {
         return buildList {
             if (showAnimeSection) add(BrowseSection.Anime)
             if (showMangaSection) add(BrowseSection.Manga)
             if (showNovelSection) add(BrowseSection.Novel)
-            if (showFilmSection) add(BrowseSection.Film)
         }
     }
 
@@ -164,7 +160,6 @@ data object BrowseTab : Tab {
         val showAnimeSection by uiPreferences.showAnimeSection().collectAsStateWithLifecycle()
         val showMangaSection by uiPreferences.showMangaSection().collectAsStateWithLifecycle()
         val showNovelSection by uiPreferences.showNovelSection().collectAsStateWithLifecycle()
-        val showFilmSection by uiPreferences.showFilmSection().collectAsStateWithLifecycle()
         val colors = AuroraTheme.colors
 
         val animeExtensionsScreenModel = rememberScreenModel { AnimeExtensionsScreenModel() }
@@ -236,12 +231,11 @@ data object BrowseTab : Tab {
             add(migrateNovelSourceTab())
         }.toPersistentList()
 
-        val sections = remember(showAnimeSection, showMangaSection, showNovelSection, showFilmSection) {
+        val sections = remember(showAnimeSection, showMangaSection, showNovelSection) {
             buildBrowseSections(
                 showAnimeSection = showAnimeSection,
                 showMangaSection = showMangaSection,
                 showNovelSection = showNovelSection,
-                showFilmSection = showFilmSection,
             )
         }
         var currentSection by rememberSaveable { mutableStateOf(resolveInitialSection()) }
@@ -255,7 +249,7 @@ data object BrowseTab : Tab {
         }
         val effectiveSection = currentSection
         val currentTabs = when (effectiveSection) {
-            BrowseSection.Anime, BrowseSection.Film -> animeTabs
+            BrowseSection.Anime -> animeTabs
             BrowseSection.Manga -> mangaTabs
             BrowseSection.Novel -> novelTabs
         }
@@ -272,13 +266,13 @@ data object BrowseTab : Tab {
                 mangaSearchQuery = if (isMangaSection) mangaExtensionsState.searchQuery else null,
                 onChangeMangaSearchQuery = mangaExtensionsScreenModel::search,
                 animeSearchQuery = when (effectiveSection) {
-                    BrowseSection.Anime, BrowseSection.Film -> animeExtensionsState.searchQuery
+                    BrowseSection.Anime -> animeExtensionsState.searchQuery
                     BrowseSection.Novel -> novelExtensionsState.searchQuery
                     BrowseSection.Manga -> null
                 },
                 onChangeAnimeSearchQuery = { query ->
                     when (effectiveSection) {
-                        BrowseSection.Anime, BrowseSection.Film -> animeExtensionsScreenModel.search(query)
+                        BrowseSection.Anime -> animeExtensionsScreenModel.search(query)
                         BrowseSection.Novel -> novelExtensionsScreenModel.search(query)
                         BrowseSection.Manga -> Unit
                     }
@@ -311,16 +305,12 @@ data object BrowseTab : Tab {
                                         BrowseSection.Novel -> {
                                             TabContent(AYMR.strings.label_novel, content = { _, _ -> })
                                         }
-                                        BrowseSection.Film -> {
-                                            TabContent(AYMR.strings.label_film, content = { _, _ -> })
-                                        }
                                     }
                                 }.toPersistentList(),
                                 selectedIndex = when (effectiveSection) {
                                     BrowseSection.Anime -> sections.indexOf(BrowseSection.Anime)
                                     BrowseSection.Manga -> sections.indexOf(BrowseSection.Manga)
                                     BrowseSection.Novel -> sections.indexOf(BrowseSection.Novel)
-                                    BrowseSection.Film -> sections.indexOf(BrowseSection.Film)
                                 },
                                 onTabSelected = { index ->
                                     currentSection = sections.getOrNull(index) ?: BrowseSection.Anime

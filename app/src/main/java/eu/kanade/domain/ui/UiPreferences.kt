@@ -45,7 +45,6 @@ class UiPreferences(
     fun showAnimeSection() = preferenceStore.getBoolean("aurora_show_anime_section", true)
     fun showMangaSection() = preferenceStore.getBoolean("aurora_show_manga_section", true)
     fun showNovelSection() = preferenceStore.getBoolean("aurora_show_novel_section", true)
-    fun showFilmSection() = preferenceStore.getBoolean("aurora_show_film_section", true)
     fun showReelsVideoFeed() = preferenceStore.getBoolean("pref_show_reels_video_feed", true)
     fun showReelsInLibrary() = preferenceStore.getBoolean("pref_show_reels_in_library", true)
 

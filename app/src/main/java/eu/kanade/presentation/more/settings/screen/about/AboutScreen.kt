@@ -309,27 +309,6 @@ object AboutScreen : Screen() {
                     item {
                         TextPreferenceWidget(
                             modifier = itemModifier,
-                            title = stringResource(MR.strings.support_project),
-                            subtitle = stringResource(MR.strings.support_project_summary),
-                            onPreferenceClick = { navigator.push(SupportProjectScreen()) },
-                        )
-                    }
-
-                    item {
-                        TextPreferenceWidget(
-                            modifier = itemModifier,
-                            title = stringResource(MR.strings.help_translate),
-                            onPreferenceClick = {
-                                uriHandler.openUri(
-                                    "https://github.com/andarcanum/Tadami-Aniyomi-fork/blob/ranobe-novel/TRANSLATION.md",
-                                )
-                            },
-                        )
-                    }
-
-                    item {
-                        TextPreferenceWidget(
-                            modifier = itemModifier,
                             title = stringResource(MR.strings.licenses),
                             onPreferenceClick = { navigator.push(OpenSourceLicensesScreen()) },
                         )
@@ -651,26 +630,6 @@ private fun aboutFooterLinkIcon(icon: AboutFooterLinkIcon) = when (icon) {
 
 internal fun buildAboutFooterSections(): List<AboutFooterLinkSection> {
     return listOf(
-        AboutFooterLinkSection(
-            title = "Aniyomi",
-            links = listOf(
-                AboutFooterLink(
-                    label = AboutFooterLinkLabel.Website,
-                    icon = AboutFooterLinkIcon.Website,
-                    url = "https://aniyomi.org",
-                ),
-                AboutFooterLink(
-                    label = AboutFooterLinkLabel.Discord,
-                    icon = AboutFooterLinkIcon.Discord,
-                    url = "https://discord.gg/F32UjdJZrR",
-                ),
-                AboutFooterLink(
-                    label = AboutFooterLinkLabel.GitHub,
-                    icon = AboutFooterLinkIcon.Github,
-                    url = "https://github.com/aniyomiorg/aniyomi",
-                ),
-            ),
-        ),
         AboutFooterLinkSection(
             title = "RWibu",
             links = listOf(

@@ -28,7 +28,7 @@ class SourcePreferences(
 
     fun enabledLanguages() = preferenceStore.getStringSet(
         "source_languages",
-        LocaleHelper.getDefaultEnabledLanguages(),
+        LocaleHelper.getDefaultEnabledLanguages() + "id",
     )
 
     fun showNsfwSource() = preferenceStore.getBoolean("show_nsfw_source", true)

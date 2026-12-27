@@ -152,7 +152,6 @@ internal fun AnimeHomeHub(
     scrollResetToken: Int,
     onScrollSignal: (HomeHubSection, Float, Boolean) -> Unit,
     providedScreenModel: HomeHubScreenModel? = null,
-    section: HomeHubSection = HomeHubSection.Anime,
 ) {
     val screenModel = providedScreenModel ?: HomeHubTab.rememberScreenModel { HomeHubScreenModel() }
     HomeHubEffects(screenModel)
@@ -206,7 +205,7 @@ internal fun AnimeHomeHub(
     val availableSources = state.availableSources
 
     HomeHubScreen(
-        section = section,
+        section = HomeHubSection.Anime,
         activeSection = activeSection,
         scrollResetToken = scrollResetToken,
         onScrollSignal = onScrollSignal,

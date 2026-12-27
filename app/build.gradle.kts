@@ -21,7 +21,7 @@ android {
         applicationId = "com.tadami.aurora"
         versionCode = 221
 
-        versionName = "0.70-Crystal"
+        versionName = "1.0.0"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getGitSha()}\"")

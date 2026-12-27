@@ -64,7 +64,7 @@ internal fun shouldShowTreasury(
     isDebugBuild: Boolean,
     unlockedUnlockables: Set<String>,
 ): Boolean {
-    return isDebugBuild || unlockedUnlockables.isNotEmpty()
+    return false
 }
 
 internal fun visibleUnlockablesForTreasuryPreview(

@@ -66,8 +66,12 @@ fun availableMoreEntryIds(
 ): Set<MoreEntryId> {
     return MoreEntryId.entries.filterTo(mutableSetOf()) { id ->
         when (id) {
-            MoreEntryId.REELS -> showReelsEntry
-            MoreEntryId.LATTICE_GRID -> latticeGridAvailable
+            MoreEntryId.ACHIEVEMENTS,
+            MoreEntryId.TREASURY,
+            MoreEntryId.REELS,
+            MoreEntryId.LATTICE_GRID,
+            MoreEntryId.DEBUG_CRYSTAL,
+            -> false
             in DEBUG_ENTRIES -> isDebugBuild
             else -> true
         }

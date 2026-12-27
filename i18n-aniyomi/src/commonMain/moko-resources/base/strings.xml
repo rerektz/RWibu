@@ -547,7 +547,6 @@
     <string name="label_anime">Anime</string>
     <string name="label_manga">Manga</string>
     <string name="label_novel">Novel</string>
-    <string name="label_film">Film</string>
     <string name="label_novel_library">Novel library</string>
     <string name="novel_library_import_epub">Import book</string>
     <string name="novel_library_import_result">Imported %1$d of %2$d books</string>
