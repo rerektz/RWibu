@@ -5,9 +5,9 @@ import org.junit.jupiter.api.Test
 
 /**
  * Regression guards for theme contrast bugs:
- * - https://github.com/andarcanum/Tadami-Aniyomi-fork/issues/170 (player buffer bar invisible in Monochrome)
- * - https://github.com/andarcanum/Tadami-Aniyomi-fork/issues/171 (chapter progress bar looks full in Monochrome)
- * - https://github.com/andarcanum/Tadami-Aniyomi-fork/issues/172 (volume slider fill invisible in Yin & Yang)
+ * - https://github.com/rerektz/RWibu/issues/170 (player buffer bar invisible in Monochrome)
+ * - https://github.com/rerektz/RWibu/issues/171 (chapter progress bar looks full in Monochrome)
+ * - https://github.com/rerektz/RWibu/issues/172 (volume slider fill invisible in Yin & Yang)
  */
 class MonochromeColorSchemeTest {
 

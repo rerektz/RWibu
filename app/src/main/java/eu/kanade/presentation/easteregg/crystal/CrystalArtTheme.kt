@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
-import com.tadami.aurora.R
+import com.rwibu.aurora.R
 import eu.kanade.presentation.theme.AuroraTheme
 import eu.kanade.presentation.theme.LocalAuroraColors
 

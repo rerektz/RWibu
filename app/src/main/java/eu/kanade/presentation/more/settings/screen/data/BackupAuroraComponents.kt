@@ -212,7 +212,7 @@ internal fun BackupStatRow(label: String, value: String) {
 }
 
 /**
- * Small pill showing the detected backup origin (Tadami / Mihon / legacy Aniyomi).
+ * Small pill showing the detected backup origin (RWibu / Mihon / legacy Aniyomi).
  */
 @Composable
 internal fun BackupOriginChip(text: String) {

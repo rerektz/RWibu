@@ -35,4 +35,4 @@ To find ids for the reader benchmark: open the chapter in the `.benchmark` app o
 check logcat `ReaderViewModel` output, or query the exported DB ids from a debug build
 (`SELECT id FROM chapters WHERE ...`); ids are shared across profiles of the same install
 only if the app data matches - the benchmark target has its own data dir
-(`com.tadami.aurora.benchmark`).
+(`com.rwibu.aurora.benchmark`).

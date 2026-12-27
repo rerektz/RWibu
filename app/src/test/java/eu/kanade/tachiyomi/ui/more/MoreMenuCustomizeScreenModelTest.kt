@@ -16,7 +16,6 @@ import tachiyomi.core.common.preference.PreferenceStore
 class MoreMenuCustomizeScreenModelTest {
 
     private val available = availableMoreEntryIds(
-        showReelsEntry = false,
         latticeGridAvailable = false,
         isDebugBuild = false,
     )
@@ -158,28 +157,27 @@ class MoreMenuCustomizeScreenModelTest {
         val store = MapPreferenceStore()
         model(store).toggleHidden(MoreEntryId.STATS)
 
-        val withReels = availableMoreEntryIds(
-            showReelsEntry = true,
-            latticeGridAvailable = false,
+        val withLattice = availableMoreEntryIds(
+            latticeGridAvailable = true,
             isDebugBuild = false,
         )
-        val reopened = MoreMenuCustomizeScreenModel(withReels, UiPreferences(store))
+        val reopened = MoreMenuCustomizeScreenModel(withLattice, UiPreferences(store))
 
         reopened.state.value.hidden shouldContainExactly listOf(MoreEntryId.STATS)
         reopened.state.value.visible shouldContainExactly
-            MoreEntryId.entries.filter { it in withReels && it != MoreEntryId.STATS }
+            MoreEntryId.entries.filter { it in withLattice && it != MoreEntryId.STATS }
     }
 
     @Test
-    fun `reels entry appears when the feed source is enabled`() {
-        val withReels = availableMoreEntryIds(
-            showReelsEntry = true,
-            latticeGridAvailable = false,
-            isDebugBuild = false,
+    fun `conditional entries follow availability flags`() {
+        val debugAvailable = availableMoreEntryIds(
+            latticeGridAvailable = true,
+            isDebugBuild = true,
         )
-        val model = MoreMenuCustomizeScreenModel(withReels, UiPreferences(MapPreferenceStore()))
+        val model = MoreMenuCustomizeScreenModel(debugAvailable, UiPreferences(MapPreferenceStore()))
 
-        model.state.value.visible shouldContainExactly MoreEntryId.entries.filter { it in withReels }
-        (MoreEntryId.REELS in model.state.value.visible) shouldBe true
+        model.state.value.visible shouldContainExactly MoreEntryId.entries
+        (MoreEntryId.LATTICE_GRID in model.state.value.visible) shouldBe true
+        (MoreEntryId.DEBUG_CRYSTAL in model.state.value.visible) shouldBe true
     }
 }

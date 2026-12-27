@@ -1,6 +1,6 @@
 package eu.kanade.domain.easteregg.crystal
 
-import com.tadami.aurora.BuildConfig
+import com.rwibu.aurora.BuildConfig
 import eu.kanade.domain.ui.UserProfilePreferences
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.sync.Mutex

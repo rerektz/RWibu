@@ -18,7 +18,7 @@ import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.content.PermissionChecker
 import androidx.core.content.getSystemService
 import androidx.core.net.toUri
-import com.tadami.aurora.R
+import com.rwibu.aurora.R
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.tachiyomi.ui.base.delegate.ThemingDelegate

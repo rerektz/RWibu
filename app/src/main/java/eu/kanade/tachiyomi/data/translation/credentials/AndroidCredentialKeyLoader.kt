@@ -51,7 +51,7 @@ internal class AndroidCredentialKeyLoader : CredentialKeyLoader {
     private fun unavailable(): Nothing = throw CredentialStoreException(CredentialStoreFailure.UNAVAILABLE)
 
     private companion object {
-        const val ALIAS = "tadami_translation_credentials_v1"
+        const val ALIAS = "rwibu_translation_credentials_v1"
         const val KEYSTORE = "AndroidKeyStore"
         val keyLock = Any()
     }

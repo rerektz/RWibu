@@ -47,8 +47,8 @@ internal fun NovelPageSurfaceBackground(
             val imageRes = when (backgroundTexture) {
                 NovelReaderBackgroundTexture.PAPER_GRAIN,
                 NovelReaderBackgroundTexture.PARCHMENT,
-                -> com.tadami.aurora.R.drawable.texture_paper
-                else -> com.tadami.aurora.R.drawable.texture_linen
+                -> com.rwibu.aurora.R.drawable.texture_paper
+                else -> com.rwibu.aurora.R.drawable.texture_linen
             }
 
             val imageBitmap = ImageBitmap.imageResource(id = imageRes)

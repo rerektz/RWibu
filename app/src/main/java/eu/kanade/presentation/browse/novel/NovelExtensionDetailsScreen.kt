@@ -38,7 +38,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.tadami.aurora.R
+import com.rwibu.aurora.R
 import eu.kanade.domain.extension.novel.interactor.NovelExtensionSourceItem
 import eu.kanade.presentation.browse.components.AuroraBackLens
 import eu.kanade.presentation.browse.components.ExtensionAuroraButton

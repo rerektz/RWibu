@@ -1,6 +1,6 @@
 package eu.kanade.presentation.reader.novel
 
-import com.tadami.aurora.R
+import com.rwibu.aurora.R
 import eu.kanade.tachiyomi.ui.reader.novel.setting.NovelReaderColorTheme
 
 data class NovelReaderFontOption(

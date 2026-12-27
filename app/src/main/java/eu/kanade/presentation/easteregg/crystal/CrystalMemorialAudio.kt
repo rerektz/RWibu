@@ -4,7 +4,7 @@ import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
-import com.tadami.aurora.R
+import com.rwibu.aurora.R
 
 /** The original six-voice chime, preloaded locally and played only after an explicit start tap. */
 internal class CrystalMemorialAudio(context: Context) {

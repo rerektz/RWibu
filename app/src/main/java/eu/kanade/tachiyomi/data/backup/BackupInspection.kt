@@ -58,7 +58,7 @@ data class BackupInspection(
             !hasExtensionRepos
 
     /**
-     * Whether the "this is an old Tadami sister backup" opt-in may be offered for this file.
+     * Whether the "this is an old RWibu sister backup" opt-in may be offered for this file.
      *
      * Only a markerless Mihon shaped payload qualifies: a native, legacy, LNReader or
      * manifest-carrying sister backup already knows its own media types, so re-routing them by

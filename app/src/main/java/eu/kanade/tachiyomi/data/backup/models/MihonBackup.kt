@@ -20,12 +20,12 @@ data class MihonBackup(
     @ProtoNumber(502) var backupAnimeCategories: List<BackupCategory> = emptyList(),
     @ProtoNumber(503) var backupAnimeSources: List<BackupAnimeSource> = emptyList(),
     /**
-     * Tadami's own compatibility manifest.
+     * RWibu's own compatibility manifest.
      *
      * Lives on a very high, unclaimed field number so Mihon, TachiyomiSY and Komikku simply skip it
      * as an unknown field, while we can restore the real media type of every flattened entry.
      */
-    @ProtoNumber(TadamiSisterManifest.PROTO_FIELD) var tadamiManifest: TadamiSisterManifest? = null,
+    @ProtoNumber(RwibuSisterManifest.PROTO_FIELD) var rwibuManifest: RwibuSisterManifest? = null,
 ) {
     /**
      * Manifest hints, but only from a manifest we actually wrote and understand.
@@ -33,11 +33,11 @@ data class MihonBackup(
      * Returns null when the field is absent or carries a foreign/newer payload, so the caller falls
      * back to treating the file as a plain manga library instead of trusting unknown data.
      */
-    fun validManifestHints(): Map<Pair<Long, String>, TadamiMediaType>? {
-        return tadamiManifest?.takeIf { it.isValid }?.hintsByKey()
+    fun validManifestHints(): Map<Pair<Long, String>, RwibuMediaType>? {
+        return rwibuManifest?.takeIf { it.isValid }?.hintsByKey()
     }
 
-    fun toTadamiBackup(): Backup {
+    fun toRwibuBackup(): Backup {
         return Backup(
             backupManga = backupManga.map { it.toBackupManga() },
             backupCategories = backupCategories,
@@ -54,7 +54,7 @@ data class MihonBackup(
 }
 
 /**
- * Flatten a Tadami backup into the Mihon shape so other apps can read it.
+ * Flatten a RWibu backup into the Mihon shape so other apps can read it.
  *
  * Manga and novels share Mihon's field 1 because that is the only library section the format has.
  * The accompanying manifest records what each entry really was, which is what lets us restore the
@@ -62,9 +62,9 @@ data class MihonBackup(
  */
 internal fun Backup.toMihonBackup(): MihonBackup {
     val hints = backupManga.map {
-        TadamiMediaTypeHint(sourceId = it.source, url = it.url, mediaType = TadamiMediaType.MANGA)
+        RwibuMediaTypeHint(sourceId = it.source, url = it.url, mediaType = RwibuMediaType.MANGA)
     } + backupNovel.map {
-        TadamiMediaTypeHint(sourceId = it.source, url = it.url, mediaType = TadamiMediaType.NOVEL)
+        RwibuMediaTypeHint(sourceId = it.source, url = it.url, mediaType = RwibuMediaType.NOVEL)
     }
 
     return MihonBackup(
@@ -78,7 +78,7 @@ internal fun Backup.toMihonBackup(): MihonBackup {
         backupAnime = backupAnime,
         backupAnimeCategories = backupAnimeCategories,
         backupAnimeSources = backupAnimeSources,
-        tadamiManifest = TadamiSisterManifest(entries = hints),
+        rwibuManifest = RwibuSisterManifest(entries = hints),
     )
 }
 
@@ -209,7 +209,7 @@ fun BackupManga.toBackupAnime(): BackupAnime {
  * Chapter entry as serialized by Mihon / Tachiyomi(-derived) apps.
  *
  * Identical to [BackupChapter] on fields 1..12. Mihon adds @ProtoNumber(13) as a
- * `memo` (ByteArray), whereas Tadami uses 13 for `dateUploadRaw` (String). Both are
+ * `memo` (ByteArray), whereas RWibu uses 13 for `dateUploadRaw` (String). Both are
  * length-delimited so there is no decode crash, but reading Mihon's memo bytes into
  * a String would corrupt dateUploadRaw - so field 13 is intentionally omitted here
  * and skipped by the decoder.
@@ -264,17 +264,17 @@ fun BackupChapter.toMihonBackupChapter(): MihonBackupChapter = MihonBackupChapte
 /**
  * Manga entry as serialized by Mihon / Tachiyomi(-derived) apps.
  *
- * Mihon and Tadami/Aniyomi share field numbers 1..109 but DIVERGE afterwards.
- * Decoding a Mihon backup with Tadami's [BackupManga] throws a wire-type mismatch
- * (Tadami expects `rating: Float` (fixed32) at 110 and `notes: String` at 111,
+ * Mihon and RWibu/Aniyomi share field numbers 1..109 but DIVERGE afterwards.
+ * Decoding a Mihon backup with RWibu's [BackupManga] throws a wire-type mismatch
+ * (RWibu expects `rating: Float` (fixed32) at 110 and `notes: String` at 111,
  * while Mihon stores `notes: String` at 110 and `initialized: Boolean` at 111).
  *
  * Real Mihon layout (verified against mihonapp/mihon):
- *   108 -> excludedScanlators (same as Tadami)
- *   109 -> version            (same as Tadami)
- *   110 -> notes              (Tadami: rating)
- *   111 -> initialized        (Tadami: notes)      -- omitted, skipped on decode
- *   112 -> memo               (Tadami: none)       -- omitted, skipped on decode
+ *   108 -> excludedScanlators (same as RWibu)
+ *   109 -> version            (same as RWibu)
+ *   110 -> notes              (RWibu: rating)
+ *   111 -> initialized        (RWibu: notes)      -- omitted, skipped on decode
+ *   112 -> memo               (RWibu: none)       -- omitted, skipped on decode
  */
 @Serializable
 data class MihonBackupManga(
@@ -303,7 +303,7 @@ data class MihonBackupManga(
     @ProtoNumber(109) var version: Long = 0,
     @ProtoNumber(110) var notes: String = "",
     // 111 (initialized: Boolean) and 112 (memo: ByteArray) intentionally omitted -
-    // Tadami has no equivalent; the decoder skips them.
+    // RWibu has no equivalent; the decoder skips them.
 ) {
     fun toBackupManga(): BackupManga = BackupManga(
         source = this.source,

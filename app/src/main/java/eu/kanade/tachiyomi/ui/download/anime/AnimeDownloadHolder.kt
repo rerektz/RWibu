@@ -2,8 +2,8 @@ package eu.kanade.tachiyomi.ui.download.anime
 
 import android.view.View
 import androidx.recyclerview.widget.ItemTouchHelper
-import com.tadami.aurora.R
-import com.tadami.aurora.databinding.DownloadItemBinding
+import com.rwibu.aurora.R
+import com.rwibu.aurora.databinding.DownloadItemBinding
 import eu.davidea.viewholders.FlexibleViewHolder
 import eu.kanade.tachiyomi.data.download.anime.model.AnimeDownload
 import eu.kanade.tachiyomi.util.view.popupMenu

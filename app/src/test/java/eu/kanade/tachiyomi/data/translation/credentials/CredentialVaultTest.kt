@@ -56,7 +56,7 @@ class CredentialVaultTest {
         val fixture = Fixture()
         val record = fixture.cipher.encrypt(ID_A, "synthetic-key-value")
         val text = record.toString(Charsets.US_ASCII)
-        text.startsWith("tadami-credential:1:") shouldBe true
+        text.startsWith("rwibu-credential:1:") shouldBe true
         text.contains("synthetic-key-value") shouldBe false
         fixture.cipher.decrypt(ID_A, record).revealed() shouldBe "synthetic-key-value"
     }
@@ -91,10 +91,10 @@ class CredentialVaultTest {
         val rejected = listOf(
             "fixture-plaintext",
             "enc:v1:fixture-plaintext",
-            "tadami-credential:2:" + parts.drop(2).joinToString(":"),
-            "tadami-credential:1:%%:%%",
-            "tadami-credential:1:" + Base64.getEncoder().encodeToString(ByteArray(11)) + ":" + parts[3],
-            "tadami-credential:1:" + parts[2] + ":" + Base64.getEncoder().encodeToString(ByteArray(15)),
+            "rwibu-credential:2:" + parts.drop(2).joinToString(":"),
+            "rwibu-credential:1:%%:%%",
+            "rwibu-credential:1:" + Base64.getEncoder().encodeToString(ByteArray(11)) + ":" + parts[3],
+            "rwibu-credential:1:" + parts[2] + ":" + Base64.getEncoder().encodeToString(ByteArray(15)),
             record.toString(Charsets.US_ASCII) + ":extra",
         )
         val reads = fixture.keys.existingCalls

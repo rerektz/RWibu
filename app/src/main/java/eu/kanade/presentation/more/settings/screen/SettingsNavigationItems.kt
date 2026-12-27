@@ -9,13 +9,11 @@ import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.Gesture
 import androidx.compose.material.icons.outlined.GetApp
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PlayCircleOutline
@@ -28,7 +26,6 @@ import androidx.compose.material.icons.outlined.VideoSettings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.achievement.screen.AchievementScreenVoyager
 import eu.kanade.presentation.more.settings.screen.about.AboutScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.player.PlayerSettingsAudioScreen
@@ -112,20 +109,6 @@ internal fun mainSettingsNavigationItems(): List<SettingsNavigationItem> = listO
         subtitleRes = AYMR.strings.pref_player_settings_summary,
         icon = Icons.Outlined.VideoSettings,
         screen = PlayerSettingsScreen(mainSettings = true),
-    ),
-    SettingsNavigationItem(
-        key = "achievements",
-        titleRes = AYMR.strings.label_achievements,
-        subtitleRes = AYMR.strings.pref_achievements_summary,
-        icon = Icons.Outlined.EmojiEvents,
-        screen = AchievementScreenVoyager,
-    ),
-    SettingsNavigationItem(
-        key = "treasury",
-        titleRes = AYMR.strings.label_treasury,
-        subtitleRes = AYMR.strings.pref_treasury_summary,
-        icon = Icons.Outlined.Inventory2,
-        screen = SettingsTreasuryScreen,
     ),
     SettingsNavigationItem(
         key = "novel_quotes",

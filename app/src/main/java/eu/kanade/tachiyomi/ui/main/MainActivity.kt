@@ -63,7 +63,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.NavigatorDisposeBehavior
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.tadami.aurora.BuildConfig
+import com.rwibu.aurora.BuildConfig
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.source.anime.interactor.GetAnimeIncognitoState
 import eu.kanade.domain.source.interactor.ForegroundIncognitoState
@@ -1009,7 +1009,7 @@ class MainActivity : BaseActivity() {
                     }.getOrNull() ?: when (userProfilePreferences.libraryLastSection().get()) {
                         "anime" -> DeepLinkScreenType.ANIME
                         "novel" -> DeepLinkScreenType.NOVEL
-                        // Tadami's manga-first roots: fresh installs without a stored section
+                        // RWibu's manga-first roots: fresh installs without a stored section
                         // get manga results for an untyped search.
                         else -> DeepLinkScreenType.MANGA
                     }
@@ -1084,19 +1084,19 @@ class MainActivity : BaseActivity() {
                         navigator.push(AnimeExtensionStoreScreen(storeUrl))
                     }
                 } // Deep link to add extension repo (legacy)
-                else if (intent.scheme in setOf("tachiyomi", "tadami") && intent.data?.host == "add-repo") {
+                else if (intent.scheme in setOf("tachiyomi", "rwibu") && intent.data?.host == "add-repo") {
                     intent.data?.getQueryParameter("url")?.let { repoUrl ->
                         navigator.popUntilRoot()
                         navigator.push(MangaExtensionStoreScreen(repoUrl))
                     }
                 } // Deep link to add extension store (manga)
-                else if (intent.scheme in setOf("tachiyomi", "tadami") && intent.data?.host == "extension-store") {
+                else if (intent.scheme in setOf("tachiyomi", "rwibu") && intent.data?.host == "extension-store") {
                     intent.data?.getQueryParameter("url")?.let { storeUrl ->
                         navigator.popUntilRoot()
                         navigator.push(MangaExtensionStoreScreen(storeUrl))
                     }
                 } // Deep link to add novel extension store
-                else if (intent.scheme in setOf("tachiyomi", "tadami") &&
+                else if (intent.scheme in setOf("tachiyomi", "rwibu") &&
                     intent.data?.host == "novel-extension-store"
                 ) {
                     intent.data?.getQueryParameter("url")?.let { storeUrl ->

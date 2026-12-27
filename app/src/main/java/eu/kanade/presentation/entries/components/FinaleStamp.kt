@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.sp
 
 /**
  * The double-ring «finished» stamp shared by the reader finale plate and the title screen.
- * A keepsake mark, not a status chip: label, optional date, and the ✦ tadami  line.
+ * A keepsake mark, not a status chip: label, optional date, and the ✦ rwibu  line.
  */
 @Composable
 fun FinaleStamp(
@@ -64,7 +64,7 @@ fun FinaleStamp(
                 )
             }
             Text(
-                text = "✦ tadami ✦",
+                text = "✦ RWibu ✦",
                 fontSize = labelSize.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,

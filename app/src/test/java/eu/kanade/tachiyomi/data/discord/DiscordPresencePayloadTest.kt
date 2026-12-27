@@ -70,7 +70,7 @@ class DiscordPresencePayloadTest {
     fun `identify frame carries token and zero intents`() {
         DiscordPresencePayload.identify("secret-token") shouldBe
             """{"op":2,"d":{"token":"secret-token","intents":0,""" +
-            """"properties":{"os":"Android","browser":"Tadami","device":"Tadami"}}}"""
+            """"properties":{"os":"Android","browser":"RWibu","device":"RWibu"}}}"""
     }
 
     @Test

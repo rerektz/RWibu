@@ -15,13 +15,13 @@ plugins {
 val hasPrivateGeminiBridge = findProject(":private-gemini-bridge") != null
 
 android {
-    namespace = "com.tadami.aurora"
+    namespace = "com.rwibu.aurora"
 
     defaultConfig {
-        applicationId = "com.tadami.aurora"
-        versionCode = 221
+        applicationId = "com.rwibu.aurora"
+        versionCode = 222
 
-        versionName = "1.0.0"
+        versionName = "1.0.1"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getGitSha()}\"")

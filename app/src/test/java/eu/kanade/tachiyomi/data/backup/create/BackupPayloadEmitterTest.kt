@@ -85,7 +85,7 @@ class BackupPayloadEmitterTest {
             staged = staged,
             payloadDigest = MessageDigest.getInstance("SHA-256").digest(streamed),
             expected = backup.contentSummary(),
-            expectedOrigin = BackupOrigin.TADAMI,
+            expectedOrigin = BackupOrigin.RWIBU,
         )
     }
 

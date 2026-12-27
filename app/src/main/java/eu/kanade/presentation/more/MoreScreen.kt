@@ -15,7 +15,6 @@ import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.ReportProblem
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SlowMotionVideo
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.VideoSettings
 import androidx.compose.material3.HorizontalDivider
@@ -23,8 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
-import com.tadami.aurora.BuildConfig
-import com.tadami.aurora.R
+import com.rwibu.aurora.BuildConfig
+import com.rwibu.aurora.R
 import eu.kanade.domain.ui.model.NavStyle
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
@@ -51,7 +50,6 @@ fun MoreScreen(
     onClickCategories: () -> Unit,
     onClickStats: () -> Unit,
     onClickLibraryUpdateErrors: () -> Unit,
-    onClickStorage: () -> Unit,
     onClickDataAndStorage: () -> Unit,
     onClickPlayerSettings: () -> Unit,
     onClickMangaReaderSettings: () -> Unit,
@@ -67,8 +65,6 @@ fun MoreScreen(
     onClickDebugForceLatticeBreach: () -> Unit,
     latticeGridAvailable: Boolean,
     onClickOpenLatticeGrid: () -> Unit,
-    showReelsEntry: Boolean = false,
-    onClickReels: () -> Unit = {},
     onClickDebugCrystal: () -> Unit = {},
 ) {
     TutorialScreenEntry(TipAnchor.MORE_TAB)
@@ -106,16 +102,6 @@ fun MoreScreen(
                     icon = navStyle.moreIcon,
                     onPreferenceClick = onClickAlt,
                 )
-            }
-
-            if (showReelsEntry) {
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.reels_sources_section_header),
-                        icon = Icons.Outlined.SlowMotionVideo,
-                        onPreferenceClick = onClickReels,
-                    )
-                }
             }
 
             item {

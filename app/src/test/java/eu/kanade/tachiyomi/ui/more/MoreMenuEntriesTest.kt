@@ -20,21 +20,18 @@ class MoreMenuEntriesTest {
     @Test
     fun `availability follows runtime flags`() {
         val available = availableMoreEntryIds(
-            showReelsEntry = false,
             latticeGridAvailable = false,
             isDebugBuild = false,
         )
 
-        available.size shouldBe 17
-        available shouldNotContain MoreEntryId.REELS
+        available.size shouldBe 15
         available shouldNotContain MoreEntryId.LATTICE_GRID
         available shouldNotContain MoreEntryId.DEBUG_APP_UPDATE
         available shouldNotContain MoreEntryId.DEBUG_CRYSTAL
         available.size shouldBe availableMoreEntryIds(
-            showReelsEntry = true,
             latticeGridAvailable = true,
             isDebugBuild = true,
-        ).size - 8
+        ).size - 7
     }
 
     @Test
@@ -74,7 +71,7 @@ class MoreMenuEntriesTest {
     fun `unavailable entries never render even when saved`() {
         val layout = resolveMoreMenuLayout(
             available = setOf(MoreEntryId.SETTINGS, MoreEntryId.HELP),
-            savedOrderRaw = "REELS,HELP,SETTINGS",
+            savedOrderRaw = "BOGUS_ENTRY,HELP,SETTINGS",
             hiddenRaw = emptySet(),
         )
 

@@ -13,7 +13,7 @@ import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import aniyomi.core.common.torrent.TorrentServerApi
 import aniyomi.core.common.torrent.TorrentServerUtils
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
-import com.tadami.aurora.BuildConfig
+import com.rwibu.aurora.BuildConfig
 import data.Chapters
 import data.History
 import data.Mangas

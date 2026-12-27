@@ -218,6 +218,6 @@ private fun renderFallbackCard(model: NovelQuoteCardModel): Bitmap {
         letterSpacing = 0.4f
         isFakeBoldText = true
     }
-    canvas.drawText("TADAMI", w / 2f, y, watermarkPaint)
+    canvas.drawText("RWibu", w / 2f, y, watermarkPaint)
     return bitmap
 }

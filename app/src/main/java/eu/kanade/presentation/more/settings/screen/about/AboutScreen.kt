@@ -41,7 +41,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.tadami.aurora.BuildConfig
+import com.rwibu.aurora.BuildConfig
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.more.LogoHeader
 import eu.kanade.presentation.more.settings.AURORA_SETTINGS_CARD_HORIZONTAL_INSET
@@ -615,7 +615,7 @@ private fun aboutFooterLinkLabel(label: AboutFooterLinkLabel): String = when (la
     AboutFooterLinkLabel.Website -> stringResource(MR.strings.website)
     AboutFooterLinkLabel.Discord -> "Discord"
     AboutFooterLinkLabel.GitHub -> "GitHub"
-    AboutFooterLinkLabel.Tadami -> "RWibu"
+    AboutFooterLinkLabel.RWibu -> "RWibu"
     AboutFooterLinkLabel.TelegramChannel -> "Telegram Channel"
     AboutFooterLinkLabel.TelegramGroup -> "Telegram Group"
 }
@@ -634,7 +634,7 @@ internal fun buildAboutFooterSections(): List<AboutFooterLinkSection> {
             title = "RWibu",
             links = listOf(
                 AboutFooterLink(
-                    label = AboutFooterLinkLabel.Tadami,
+                    label = AboutFooterLinkLabel.RWibu,
                     icon = AboutFooterLinkIcon.Github,
                     url = "https://github.com/rerektz/RWibu",
                 ),
@@ -658,7 +658,7 @@ internal enum class AboutFooterLinkLabel {
     Website,
     Discord,
     GitHub,
-    Tadami,
+    RWibu,
     TelegramChannel,
     TelegramGroup,
 }

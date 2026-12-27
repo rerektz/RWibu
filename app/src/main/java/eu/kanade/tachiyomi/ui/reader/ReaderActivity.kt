@@ -72,8 +72,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.transition.platform.MaterialContainerTransform
-import com.tadami.aurora.R
-import com.tadami.aurora.databinding.ReaderActivityBinding
+import com.rwibu.aurora.R
+import com.rwibu.aurora.databinding.ReaderActivityBinding
 import eu.kanade.core.util.ifMangaSourcesLoaded
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.source.manga.interactor.GetMangaIncognitoState

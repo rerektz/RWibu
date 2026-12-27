@@ -3,7 +3,7 @@ package eu.kanade.tachiyomi.data.backup.create
 import android.content.Context
 import android.net.Uri
 import com.hippo.unifile.UniFile
-import com.tadami.aurora.BuildConfig
+import com.rwibu.aurora.BuildConfig
 import eu.kanade.tachiyomi.data.backup.BackupDiagnosticLog
 import eu.kanade.tachiyomi.data.backup.BackupOrigin
 import eu.kanade.tachiyomi.data.backup.contentSummary
@@ -219,7 +219,7 @@ class BackupCreator(
                     emptyList()
                 }
             }
-            // Creator follows: same rule as favorites (Tadami-only, never for sister exports).
+            // Creator follows: same rule as favorites (RWibu-only, never for sister exports).
             val backupReelsFollows = BackupDiagnosticLog.measure(context, "collect_reels_follows") {
                 if (options.reelsFollows && !options.sisterAppCompatible) {
                     reelsFollowsBackupCreator()
@@ -228,7 +228,7 @@ class BackupCreator(
                 }
             }
             // Discovery «Для тебя»: скрытые тайтлы + теговый блэклист + сигнал-лог
-            // вкусов (Tadami-only, не для sister-экспорта).
+            // вкусов (RWibu-only, не для sister-экспорта).
             val backupDiscovery = BackupDiagnosticLog.measure(context, "collect_discovery") {
                 if (options.discoveryData && !options.sisterAppCompatible) {
                     discoveryBackupCreator()
@@ -332,9 +332,9 @@ class BackupCreator(
             val expectedSummary = backup.contentSummary()
 
             val expectedOrigin = if (options.sisterAppCompatible) {
-                BackupOrigin.TADAMI_SISTER
+                BackupOrigin.RWIBU_SISTER
             } else {
-                BackupOrigin.TADAMI
+                BackupOrigin.RWIBU
             }
             // Fields are encoded one entry at a time straight into the staged gzip stream: the
             // uncompressed payload never exists as a single array in RAM, which is what pushed

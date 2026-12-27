@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.tadami.aurora.BuildConfig
+import com.rwibu.aurora.BuildConfig
 import eu.kanade.domain.easteregg.crystal.CrystalCampaignController
 import eu.kanade.domain.easteregg.crystal.CrystalCampaignEvaluation
 import eu.kanade.domain.easteregg.crystal.CrystalMemorialManager

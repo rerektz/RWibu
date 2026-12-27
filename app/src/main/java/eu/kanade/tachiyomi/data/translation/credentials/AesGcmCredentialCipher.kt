@@ -160,7 +160,7 @@ internal class AesGcmCredentialCipher(private val keys: CredentialKeyLoader) : C
     companion object {
         const val MAX_SECRET_BYTES = 16_384
         const val MAX_RECORD_BYTES = 32_768
-        private const val PREFIX = "tadami-credential"
+        private const val PREFIX = "rwibu-credential"
         private const val VERSION = "1"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val IV_BYTES = 12

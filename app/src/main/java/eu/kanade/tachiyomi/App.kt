@@ -28,8 +28,8 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.allowRgb565
 import coil3.request.crossfade
 import coil3.util.DebugLogger
-import com.tadami.aurora.BuildConfig
-import com.tadami.aurora.R
+import com.rwibu.aurora.BuildConfig
+import com.rwibu.aurora.R
 import dev.mihon.injekt.patchInjekt
 import eu.kanade.domain.DomainModule
 import eu.kanade.domain.SYDomainModule

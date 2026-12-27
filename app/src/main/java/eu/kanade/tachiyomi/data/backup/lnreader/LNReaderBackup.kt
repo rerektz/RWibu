@@ -20,7 +20,7 @@ import java.util.zip.ZipInputStream
 /**
  * Reader for backups produced by LNReader (https://github.com/LNReader/lnreader).
  *
- * LNReader is a novel-only app, so every entry of such a backup lands in Tadami's novel section.
+ * LNReader is a novel-only app, so every entry of such a backup lands in RWibu's novel section.
  * Two container shapes exist in the wild and both are accepted:
  *
  * - LNReader 1.x: a single JSON document, either a bare array of novels or an object with a
@@ -55,7 +55,7 @@ object LNReaderBackup {
     }
 
     /**
-     * Decode an LNReader backup into Tadami's model.
+     * Decode an LNReader backup into RWibu's model.
      *
      * @throws IllegalArgumentException when the payload is not a readable LNReader backup.
      */
@@ -132,9 +132,9 @@ object LNReaderBackup {
     }
 
     /**
-     * Stable Tadami source id for an LNReader plugin.
+     * Stable RWibu source id for an LNReader plugin.
      *
-     * LNReader identifies plugins by a string id, Tadami by a 64 bit number, so the id is derived
+     * LNReader identifies plugins by a string id, RWibu by a 64 bit number, so the id is derived
      * from the plugin name the same way extension sources derive theirs: the top 8 bytes of an MD5
      * digest with the sign bit cleared. The mapping is pure and stable, so re-importing the same
      * backup twice targets the same source and stays idempotent.

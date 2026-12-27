@@ -83,7 +83,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.tadami.aurora.BuildConfig
+import com.rwibu.aurora.BuildConfig
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.UserProfilePreferences
@@ -3030,10 +3030,10 @@ private fun getRewardIconResourceId(rewardId: String, context: android.content.C
         if (resourceId != 0) {
             resourceId
         } else {
-            com.tadami.aurora.R.drawable.ic_badge_default
+            com.rwibu.aurora.R.drawable.ic_badge_default
         }
     } catch (e: Exception) {
-        com.tadami.aurora.R.drawable.ic_badge_default
+        com.rwibu.aurora.R.drawable.ic_badge_default
     }
 }
 

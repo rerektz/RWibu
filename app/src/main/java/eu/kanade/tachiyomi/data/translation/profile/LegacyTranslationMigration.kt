@@ -526,7 +526,7 @@ class LegacyTranslationMigration(
 
     private fun stableId(kind: String, provider: LegacyProvider, scope: LegacyCredentialScope, id: Long): String =
         UUID.nameUUIDFromBytes(
-            "tadami.translation.legacy.v1|$kind|$provider|$scope|$id".toByteArray(Charsets.UTF_8),
+            "rwibu.translation.legacy.v1|$kind|$provider|$scope|$id".toByteArray(Charsets.UTF_8),
         ).toString()
     private fun alias(key: LegacyCredentialValue): String = "Legacy ${key.provider} ${key.scope} ${key.scopeId}"
     private fun failure(status: LegacyMigrationStatus, issue: LegacyMigrationIssue) =

@@ -1,19 +1,11 @@
 package eu.kanade.presentation.more.settings.screen
 
-import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 
 class SettingsNavigationParityTest {
-
-    @Test
-    fun `main settings navigation includes achievements item`() {
-        val keys = mainSettingsNavigationItems().map { it.key }
-
-        keys shouldContain "achievements"
-    }
 
     @Test
     fun `main settings navigation keys remain unique`() {
@@ -41,6 +33,7 @@ class SettingsNavigationParityTest {
             "SettingsDownloadScreen",
             "SettingsTrackingScreen",
             "SettingsBrowseScreen",
+            "SettingsDiscoveryScreen",
             "SettingsDataScreen",
             "SettingsSecurityScreen",
             "SettingsAdvancedScreen",
@@ -51,7 +44,7 @@ class SettingsNavigationParityTest {
     fun `settings search route list with player appends player routes`() {
         val routeClasses = settingsSearchRouteScreens(includePlayerSettings = true).map { it::class.simpleName }
 
-        routeClasses shouldHaveSize 20
+        routeClasses shouldHaveSize 21
         routeClasses.takeLast(10) shouldContainExactly listOf(
             "PlayerSettingsPlayerScreen",
             "PlayerSettingsLayoutMainScreen",

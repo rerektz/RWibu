@@ -7,7 +7,7 @@ import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.ForegroundInfo
-import com.tadami.aurora.R
+import com.rwibu.aurora.R
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.notificationBuilder

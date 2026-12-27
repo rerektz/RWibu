@@ -9,7 +9,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-private const val TARGET_PACKAGE = "com.tadami.aurora.benchmark"
+private const val TARGET_PACKAGE = "com.rwibu.aurora.benchmark"
 
 /**
  * Measures frame timing while fling-scrolling the home screen (library by default).

@@ -12,7 +12,7 @@ import android.text.style.ReplacementSpan
 import android.text.style.StrikethroughSpan
 import android.text.style.UnderlineSpan
 import android.util.Log
-import com.tadami.aurora.BuildConfig
+import com.rwibu.aurora.BuildConfig
 import java.text.BreakIterator
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger

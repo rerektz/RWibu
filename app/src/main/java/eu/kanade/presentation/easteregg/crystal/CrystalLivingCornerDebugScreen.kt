@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.tadami.aurora.BuildConfig
+import com.rwibu.aurora.BuildConfig
 import eu.kanade.domain.easteregg.crystal.CrystalDayPhase
 import eu.kanade.domain.easteregg.crystal.CrystalWeather
 import eu.kanade.presentation.more.settings.SettingsScaffold

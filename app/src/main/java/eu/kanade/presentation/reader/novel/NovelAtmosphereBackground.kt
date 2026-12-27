@@ -21,7 +21,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.tadami.aurora.R
+import com.rwibu.aurora.R
 import eu.kanade.tachiyomi.ui.reader.novel.setting.NovelReaderBackgroundTexture
 
 internal enum class NovelSpreadBackgroundHalf {

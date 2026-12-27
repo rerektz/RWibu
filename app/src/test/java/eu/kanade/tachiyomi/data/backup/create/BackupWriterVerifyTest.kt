@@ -33,7 +33,7 @@ class BackupWriterVerifyTest {
             staged = staged,
             payload = payload,
             expected = BackupContentSummary(mangaCount = 2, categoriesCount = 1),
-            expectedOrigin = BackupOrigin.TADAMI,
+            expectedOrigin = BackupOrigin.RWIBU,
         )
     }
 
@@ -48,7 +48,7 @@ class BackupWriterVerifyTest {
                 staged = staged,
                 payload = payload,
                 expected = BackupContentSummary(mangaCount = 2, categoriesCount = 1),
-                expectedOrigin = BackupOrigin.TADAMI,
+                expectedOrigin = BackupOrigin.RWIBU,
             )
         }
     }
@@ -63,7 +63,7 @@ class BackupWriterVerifyTest {
                 staged = staged,
                 payload = payload,
                 expected = BackupContentSummary(mangaCount = 5, categoriesCount = 1),
-                expectedOrigin = BackupOrigin.TADAMI,
+                expectedOrigin = BackupOrigin.RWIBU,
             )
         }
     }
@@ -78,7 +78,7 @@ class BackupWriterVerifyTest {
                 staged = staged,
                 payload = payload,
                 expected = BackupContentSummary(mangaCount = 2, categoriesCount = 1),
-                expectedOrigin = BackupOrigin.TADAMI_SISTER,
+                expectedOrigin = BackupOrigin.RWIBU_SISTER,
             )
         }
     }

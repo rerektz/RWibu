@@ -37,7 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tadami.aurora.BuildConfig
+import com.rwibu.aurora.BuildConfig
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.NavStyle
 import eu.kanade.presentation.components.AuroraBackground
@@ -85,13 +85,9 @@ fun MoreScreenAurora(
     onDebugForceLatticeBreachClick: () -> Unit,
     onStatsClick: () -> Unit,
     onLibraryUpdateErrorsClick: () -> Unit,
-    onAchievementsClick: () -> Unit,
-    onTreasuryClick: () -> Unit,
     onHelpClick: () -> Unit,
     latticeGridAvailable: Boolean,
     onOpenLatticeGridClick: () -> Unit,
-    showReelsEntry: Boolean = false,
-    onReelsClick: () -> Unit = {},
     visibleEntryIds: List<MoreEntryId> = MoreEntryId.entries.toList(),
     onCustomizeMenuClick: () -> Unit = {},
     onDebugCrystalClick: () -> Unit = {},
@@ -128,15 +124,12 @@ fun MoreScreenAurora(
     // caller without this screen knowing anything about them.
     val entries = listOfNotNull(
         MoreEntry(MoreEntryId.MOVED_TAB, onClick = onClickAlt),
-        if (showReelsEntry) MoreEntry(MoreEntryId.REELS, onClick = onReelsClick) else null,
         MoreEntry(MoreEntryId.SETTINGS, onClick = onSettingsClick),
         MoreEntry(MoreEntryId.PLAYER_SETTINGS, onClick = onPlayerSettingsClick),
         MoreEntry(MoreEntryId.READER_MANGA, onClick = onMangaReaderSettingsClick),
         MoreEntry(MoreEntryId.READER_NOVEL, onClick = onNovelReaderSettingsClick),
         MoreEntry(MoreEntryId.QUOTES, onClick = onNovelQuotesClick),
         MoreEntry(MoreEntryId.STATS, onClick = onStatsClick),
-        MoreEntry(MoreEntryId.ACHIEVEMENTS, onClick = onAchievementsClick),
-        MoreEntry(MoreEntryId.TREASURY, onClick = onTreasuryClick),
         MoreEntry(MoreEntryId.DATA_STORAGE, onClick = onDataStorageClick),
         MoreEntry(MoreEntryId.UPDATE_ERRORS, onClick = onLibraryUpdateErrorsClick),
         MoreEntry(MoreEntryId.DOWNLOADS, subtitle = downloadSubtitle, onClick = onDownloadClick),

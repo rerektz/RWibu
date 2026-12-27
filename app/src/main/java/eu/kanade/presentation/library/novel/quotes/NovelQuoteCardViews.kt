@@ -136,7 +136,7 @@ private fun NoteText(
 }
 
 @Composable
-private fun TadamiWatermark(
+private fun RwibuWatermark(
     tint: Color,
     modifier: Modifier = Modifier,
 ) {
@@ -152,7 +152,7 @@ private fun TadamiWatermark(
             modifier = Modifier.size(12.dp),
         )
         Text(
-            text = "TADAMI",
+            text = "RWibu",
             fontFamily = FontFamily.Serif,
             fontWeight = FontWeight.SemiBold,
             fontSize = 10.sp,
@@ -302,7 +302,7 @@ private fun CodexSacraQuoteCard(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(text = "❦", fontFamily = FontFamily.Serif, fontSize = 16.sp, color = faded)
-            TadamiWatermark(tint = faded)
+            RwibuWatermark(tint = faded)
         }
 
         // Внутренняя нить двойной рамки.
@@ -563,7 +563,7 @@ private fun AuroraGlassQuoteCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                TadamiWatermark(
+                RwibuWatermark(
                     tint = accent,
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )

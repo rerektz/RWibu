@@ -23,7 +23,7 @@ data class RestoreOptions(
     val reelsFollows: Boolean = true,
     val discoveryData: Boolean = true,
     /**
-     * Explicit user statement that a markerless, Mihon shaped file is an old Tadami sister export.
+     * Explicit user statement that a markerless, Mihon shaped file is an old RWibu sister export.
      *
      * Deliberately not part of [options]: it is not a "what to restore" toggle but a claim about
      * the file itself, it is only offered when such a file is actually selected, and it is the only

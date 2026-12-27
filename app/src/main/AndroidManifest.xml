@@ -103,7 +103,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="tadami" />
+                <data android:scheme="rwibu" />
                 <data android:host="add-repo" />
             </intent-filter>
 
@@ -125,7 +125,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="tadami" />
+                <data android:scheme="rwibu" />
                 <data android:host="extension-store" />
             </intent-filter>
 
@@ -140,14 +140,14 @@
                 <data android:host="novel-extension-store" />
             </intent-filter>
 
-            <!-- Deep link to add novel extension store (tadami) -->
+            <!-- Deep link to add novel extension store (rwibu) -->
             <intent-filter android:label="@string/action_add_store">
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="tadami" />
+                <data android:scheme="rwibu" />
                 <data android:host="novel-extension-store" />
             </intent-filter>
 
@@ -330,7 +330,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="tadami"/>
+                <data android:scheme="rwibu"/>
 
                 <data android:host="myanimelist-auth" />
                 <data android:host="anilist-auth" />
@@ -420,7 +420,7 @@
 
         <meta-data
             android:name="android.webkit.WebView.EnableSafeBrowsing"
-            android:value="false" />
+            android:value="true" />
         <meta-data
             android:name="android.webkit.WebView.MetricsOptOut"
             android:value="true" />

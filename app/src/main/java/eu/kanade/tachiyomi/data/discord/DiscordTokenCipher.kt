@@ -60,7 +60,7 @@ class DiscordTokenCipher(
     companion object {
         const val MARKER = "enc:v1:"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
-        private const val ALIAS = "tadami_discord_rpc_token"
+        private const val ALIAS = "rwibu_discord_rpc_token"
         private const val IV_LENGTH = 12
         private const val TAG_BITS = 128
 

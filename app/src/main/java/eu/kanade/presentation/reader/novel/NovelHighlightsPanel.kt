@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.tadami.aurora.R
+import com.rwibu.aurora.R
 import eu.kanade.presentation.reader.components.AuroraReaderSheet
 import tachiyomi.domain.book.novel.model.NovelHighlightWithChapter
 import tachiyomi.i18n.aniyomi.AYMR

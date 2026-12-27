@@ -10,15 +10,12 @@ package eu.kanade.tachiyomi.ui.more
 enum class MoreEntryId {
     /** Bottom-nav tab moved into «More» by [eu.kanade.domain.ui.model.NavStyle]; the only path to it. */
     MOVED_TAB,
-    REELS,
     SETTINGS,
     PLAYER_SETTINGS,
     READER_MANGA,
     READER_NOVEL,
     QUOTES,
     STATS,
-    ACHIEVEMENTS,
-    TREASURY,
     DATA_STORAGE,
     UPDATE_ERRORS,
     DOWNLOADS,
@@ -60,18 +57,12 @@ private val DEBUG_ENTRIES = setOf(
 
 /** Entries that can appear on the screen right now; conditional ones follow their runtime flags. */
 fun availableMoreEntryIds(
-    showReelsEntry: Boolean,
     latticeGridAvailable: Boolean,
     isDebugBuild: Boolean,
 ): Set<MoreEntryId> {
     return MoreEntryId.entries.filterTo(mutableSetOf()) { id ->
         when (id) {
-            MoreEntryId.ACHIEVEMENTS,
-            MoreEntryId.TREASURY,
-            MoreEntryId.REELS,
-            MoreEntryId.LATTICE_GRID,
-            MoreEntryId.DEBUG_CRYSTAL,
-            -> false
+            MoreEntryId.LATTICE_GRID -> latticeGridAvailable
             in DEBUG_ENTRIES -> isDebugBuild
             else -> true
         }

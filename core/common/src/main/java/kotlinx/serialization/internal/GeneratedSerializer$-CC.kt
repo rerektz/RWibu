@@ -10,7 +10,7 @@ import kotlinx.serialization.KSerializer
  *
  * Those extension builds desugar Java 8 default interface methods into static calls on a
  * synthetic companion class `kotlinx.serialization.internal.GeneratedSerializer$-CC`.
- * Tadami ships with minSdk 26, so the app DEX never contains that class (ART handles interface
+ * RWibu ships with minSdk 26, so the app DEX never contains that class (ART handles interface
  * default methods natively) and extensions crash on load with
  * `NoClassDefFoundError: Failed resolution of: Lkotlinx/serialization/internal/GeneratedSerializer$-CC`
  * wrapped in IncompatibleExtensionException.

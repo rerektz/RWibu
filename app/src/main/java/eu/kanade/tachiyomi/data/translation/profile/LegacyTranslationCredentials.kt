@@ -105,7 +105,7 @@ internal class LegacyTranslationCredentials(
                         LegacyCredentialReferences.remember(acknowledged)
                         readRequired(id).use { if (it.reveal() != value) missing() }
                         val connectionId = UUID.nameUUIDFromBytes(
-                            "tadami.translation.legacy.v1|connection|$current|$scope|$scopeId".toByteArray(),
+                            "rwibu.translation.legacy.v1|connection|$current|$scope|$scopeId".toByteArray(),
                         ).toString()
                         val connection = repository.getConnection(connectionId)
                         if (connection != null &&

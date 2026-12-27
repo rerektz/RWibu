@@ -91,7 +91,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.graphics.drawable.toBitmap
 import coil3.compose.AsyncImage
-import com.tadami.aurora.R
+import com.rwibu.aurora.R
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.components.applyAuroraSheetWindowFx
 import eu.kanade.presentation.components.auroraMenuRimLightBrush

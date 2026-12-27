@@ -134,7 +134,7 @@ fun ReelsAuroraFrostDrawer(
         onDismiss = onDismiss,
         title = when (selectedTab) {
             0 -> "Параметры плеера"
-            1 -> "Офлайн & Сеть Tadami"
+            1 -> "Офлайн & Сеть RWibu"
             else -> "Плейлист источника"
         },
         innerScroll = false,
@@ -414,7 +414,7 @@ private fun PlayerTabContent(
             FrostSwitchRow(
                 icon = Icons.Filled.VisibilityOff,
                 title = "Reels Инкогнито",
-                subtitle = "Не записывать просмотры в историю Tadami",
+                subtitle = "Не записывать просмотры в историю RWibu",
                 checked = isIncognito,
                 onCheckedChange = onToggleIncognito,
             )

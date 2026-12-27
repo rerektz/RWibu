@@ -1,7 +1,7 @@
 package eu.kanade.presentation.easteregg.crystal
 
 import androidx.compose.animation.core.CubicBezierEasing
-import com.tadami.aurora.BuildConfig
+import com.rwibu.aurora.BuildConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

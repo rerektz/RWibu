@@ -37,9 +37,9 @@ dependencyResolutionManagement {
     repositories {
         mavenCentral()
         google()
-        // Tadami mpv library: tag-pinned AAR from GitHub Releases (no JitPack, no binary in git)
+        // mpv library: tag-pinned AAR from GitHub Releases (no JitPack, no binary in git)
         ivy {
-            name = "TadamiMpvLib"
+            name = "MpvLib"
             url = uri("https://github.com/andarcanum/tadami-mpv-lib/releases/download/")
             patternLayout {
                 ivy("[revision]/ivy.xml")
