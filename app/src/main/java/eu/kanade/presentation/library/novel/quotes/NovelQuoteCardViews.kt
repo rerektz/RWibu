@@ -663,7 +663,7 @@ private fun MinimalQuoteCard(
                 }
                 append(" · ")
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = accent)) {
-                    append("Tadami")
+                    append("RWibu")
                 }
             },
             fontSize = 11.sp,

@@ -636,7 +636,7 @@ private fun aboutFooterLinkLabel(label: AboutFooterLinkLabel): String = when (la
     AboutFooterLinkLabel.Website -> stringResource(MR.strings.website)
     AboutFooterLinkLabel.Discord -> "Discord"
     AboutFooterLinkLabel.GitHub -> "GitHub"
-    AboutFooterLinkLabel.Tadami -> "Tadami"
+    AboutFooterLinkLabel.Tadami -> "RWibu"
     AboutFooterLinkLabel.TelegramChannel -> "Telegram Channel"
     AboutFooterLinkLabel.TelegramGroup -> "Telegram Group"
 }
@@ -672,22 +672,12 @@ internal fun buildAboutFooterSections(): List<AboutFooterLinkSection> {
             ),
         ),
         AboutFooterLinkSection(
-            title = "Tadami",
+            title = "RWibu",
             links = listOf(
                 AboutFooterLink(
                     label = AboutFooterLinkLabel.Tadami,
                     icon = AboutFooterLinkIcon.Github,
                     url = "https://github.com/rerektz/RWibu",
-                ),
-                AboutFooterLink(
-                    label = AboutFooterLinkLabel.TelegramChannel,
-                    icon = AboutFooterLinkIcon.TelegramChannel,
-                    url = "https://t.me/TadamiApp",
-                ),
-                AboutFooterLink(
-                    label = AboutFooterLinkLabel.TelegramGroup,
-                    icon = AboutFooterLinkIcon.TelegramGroup,
-                    url = "https://t.me/TadamiSupport",
                 ),
             ),
         ),

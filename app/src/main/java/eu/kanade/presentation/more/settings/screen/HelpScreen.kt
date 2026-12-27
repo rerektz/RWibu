@@ -54,26 +54,6 @@ object HelpScreen : Screen() {
                     item {
                         TextPreferenceWidget(
                             modifier = itemModifier,
-                            title = "Telegram Channel",
-                            subtitle = "https://t.me/TadamiApp",
-                            icon = Icons.AutoMirrored.Outlined.Send,
-                            onPreferenceClick = { uriHandler.openUri("https://t.me/TadamiApp") },
-                        )
-                    }
-
-                    item {
-                        TextPreferenceWidget(
-                            modifier = itemModifier,
-                            title = "Telegram Group",
-                            subtitle = "https://t.me/TadamiSupport",
-                            icon = Icons.AutoMirrored.Outlined.Chat,
-                            onPreferenceClick = { uriHandler.openUri("https://t.me/TadamiSupport") },
-                        )
-                    }
-
-                    item {
-                        TextPreferenceWidget(
-                            modifier = itemModifier,
                             title = "GitHub Issues",
                             subtitle = "https://github.com/rerektz/RWibu/issues",
                             icon = CustomIcons.Github,
