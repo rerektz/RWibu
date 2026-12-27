@@ -3247,7 +3247,7 @@
     <string name="pref_reader_decoder_threads_count">%1$d threads</string>
     <string name="backup_not_included_info">Not included: downloaded chapters and episodes, local source files, and custom covers.</string>
     <string name="backup_compat_drops_warning">Compatible format keeps manga and novels (novels are flattened into manga entries). Anime, achievements, statistics, feeds and custom buttons are not exported in this mode.</string>
-    <string name="backup_restore_origin_RWibu">RWibu backup</string>
+    <string name="backup_restore_origin_tadami">RWibu backup</string>
     <string name="backup_restore_origin_legacy">Legacy Aniyomi backup</string>
     <string name="backup_restore_legacy_sister_option">This file came from an older RWibu-compatible app</string>
     <string name="backup_restore_legacy_sister_info">Only enable this if you exported the file yourself from an older build. Entries will be sorted into novels using your installed sources; anything unclear stays in manga.</string>
