@@ -3,10 +3,10 @@ import eu.kanade.tachiyomi.util.lang.Hash
 import logcat.LogPriority
 import mihon.domain.extensionrepo.model.ExtensionRepo
 import mihon.domain.extensionstore.anime.repository.AnimeExtensionStoreRepository
+import mihon.domain.extensionstore.model.ExtensionStore
 import mihon.domain.extensionstore.model.legacyBaseUrl
 import mihon.domain.extensionstore.model.repoDisplayNameFallback
 import mihon.domain.extensionstore.model.toExtensionStoreBaseUrl
-import mihon.domain.extensionstore.model.toLegacyExtensionRepoUrl
 import mihon.domain.extensionstore.toExtensionRepo
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import tachiyomi.core.common.util.system.logcat
@@ -17,7 +17,6 @@ class CreateAnimeExtensionRepo(
     suspend fun await(
         indexUrl: String,
         displayName: String? = null,
-        forceLocalInsert: Boolean = false,
     ): Result {
         val formattedIndexUrl = indexUrl.toHttpUrlOrNull()?.toString() ?: return Result.InvalidUrl
 
@@ -29,32 +28,24 @@ class CreateAnimeExtensionRepo(
             return Result.Success
         }
 
-        if (forceLocalInsert) {
-            val localIndexUrl = normalizeForceLocalIndexUrl(formattedIndexUrl)
-            repository.insertFromPreference(
-                localIndexUrl,
-                displayName?.takeIf { it.isNotBlank() } ?: extractRepoName(localIndexUrl),
-            )
-            return Result.Success
-        }
-
         return handleInsertionError(formattedIndexUrl, displayName, insertResult.exceptionOrNull())
     }
 
-    private fun normalizeForceLocalIndexUrl(indexUrl: String): String {
-        return if (indexUrl.trimEnd('/').endsWith("/index.min.json", ignoreCase = true)) {
-            indexUrl.toLegacyExtensionRepoUrl()
-        } else {
-            indexUrl
-        }
+    private suspend fun renameInsertedStore(indexUrl: String, displayName: String) {
+        val store = findInsertedStore(indexUrl) ?: return
+        repository.setCustomName(store.indexUrl, displayName.takeIf { it != store.name })
     }
 
-    private suspend fun renameInsertedStore(indexUrl: String, displayName: String) {
+    private suspend fun findInsertedStore(indexUrl: String): ExtensionStore? {
         // insert() persists the canonical url (e.g. .../index.min.json becomes .../repo.json), so the
         // pasted url will not match; compare the suffix-stripped bases instead.
         val base = indexUrl.toExtensionStoreBaseUrl().trimEnd('/')
-        val store = repository.getAll().find { it.legacyBaseUrl().trimEnd('/') == base } ?: return
-        repository.setCustomName(store.indexUrl, displayName.takeIf { it != store.name })
+        val stores = repository.getAll()
+        val renamed = stores.filter { it.legacyBaseUrl().trimEnd('/') == base }
+        // A redirect (legacy anime repo -> Yuzono index_v2) lands on a different host, so no base
+        // matches; the only unrenamed store left is the one insert() just wrote.
+        return renamed.firstOrNull { it.customName == null } ?: renamed.firstOrNull()
+            ?: stores.singleOrNull { it.customName == null && !it.isLegacy }
     }
 
     private fun extractRepoName(url: String): String {

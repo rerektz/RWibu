@@ -80,10 +80,10 @@ class MoreMenuCustomizeScreenModelTest {
     fun `hiding an entry moves it out of the visible list`() {
         val model = model()
 
-        model.toggleHidden(MoreEntryId.STATS)
+        model.toggleHidden(MoreEntryId.DATA_STORAGE)
 
-        model.state.value.visible shouldContainExactly defaultVisible.filterNot { it == MoreEntryId.STATS }
-        model.state.value.hidden shouldContainExactly listOf(MoreEntryId.STATS)
+        model.state.value.visible shouldContainExactly defaultVisible.filterNot { it == MoreEntryId.DATA_STORAGE }
+        model.state.value.hidden shouldContainExactly listOf(MoreEntryId.DATA_STORAGE)
     }
 
     @Test
@@ -130,7 +130,7 @@ class MoreMenuCustomizeScreenModelTest {
     fun `reset restores the default order and visibility`() {
         val model = model()
 
-        model.toggleHidden(MoreEntryId.STATS)
+        model.toggleHidden(MoreEntryId.DATA_STORAGE)
         model.move(from = 0, to = 3)
         model.reset()
 
@@ -155,7 +155,7 @@ class MoreMenuCustomizeScreenModelTest {
     @Test
     fun `unavailable entries stay out of the list even when another entry was hidden earlier`() {
         val store = MapPreferenceStore()
-        model(store).toggleHidden(MoreEntryId.STATS)
+        model(store).toggleHidden(MoreEntryId.DATA_STORAGE)
 
         val withLattice = availableMoreEntryIds(
             latticeGridAvailable = true,
@@ -163,9 +163,9 @@ class MoreMenuCustomizeScreenModelTest {
         )
         val reopened = MoreMenuCustomizeScreenModel(withLattice, UiPreferences(store))
 
-        reopened.state.value.hidden shouldContainExactly listOf(MoreEntryId.STATS)
+        reopened.state.value.hidden shouldContainExactly listOf(MoreEntryId.DATA_STORAGE)
         reopened.state.value.visible shouldContainExactly
-            MoreEntryId.entries.filter { it in withLattice && it != MoreEntryId.STATS }
+            MoreEntryId.entries.filter { it in withLattice && it != MoreEntryId.DATA_STORAGE }
     }
 
     @Test

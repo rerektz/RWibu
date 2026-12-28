@@ -6,7 +6,6 @@ import mihon.domain.extensionstore.manga.repository.MangaExtensionStoreRepositor
 import mihon.domain.extensionstore.model.legacyBaseUrl
 import mihon.domain.extensionstore.model.repoDisplayNameFallback
 import mihon.domain.extensionstore.model.toExtensionStoreBaseUrl
-import mihon.domain.extensionstore.model.toLegacyExtensionRepoUrl
 import mihon.domain.extensionstore.toExtensionRepo
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import tachiyomi.core.common.util.system.logcat
@@ -17,7 +16,6 @@ class CreateMangaExtensionRepo(
     suspend fun await(
         indexUrl: String,
         displayName: String? = null,
-        forceLocalInsert: Boolean = false,
     ): Result {
         val formattedIndexUrl = indexUrl.toHttpUrlOrNull()?.toString() ?: return Result.InvalidUrl
 
@@ -29,24 +27,7 @@ class CreateMangaExtensionRepo(
             return Result.Success
         }
 
-        if (forceLocalInsert) {
-            val localIndexUrl = normalizeForceLocalIndexUrl(formattedIndexUrl)
-            repository.insertFromPreference(
-                localIndexUrl,
-                displayName?.takeIf { it.isNotBlank() } ?: extractRepoName(localIndexUrl),
-            )
-            return Result.Success
-        }
-
         return handleInsertionError(formattedIndexUrl, displayName, insertResult.exceptionOrNull())
-    }
-
-    private fun normalizeForceLocalIndexUrl(indexUrl: String): String {
-        return if (indexUrl.trimEnd('/').endsWith("/index.min.json", ignoreCase = true)) {
-            indexUrl.toLegacyExtensionRepoUrl()
-        } else {
-            indexUrl
-        }
     }
 
     private suspend fun renameInsertedStore(indexUrl: String, displayName: String) {

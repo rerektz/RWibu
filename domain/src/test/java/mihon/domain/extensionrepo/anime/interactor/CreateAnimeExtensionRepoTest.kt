@@ -36,25 +36,47 @@ class CreateAnimeExtensionRepoTest {
     }
 
     @Test
-    fun `forceLocalInsert normalizes legacy index url and inserts preference store`() = runTest {
+    fun `store redirected to another host still receives the display name`() = runTest {
+        val repository = mockk<AnimeExtensionStoreRepository>(relaxed = true)
+        val redirected = ExtensionStore(
+            indexUrl = "https://github.com/yuzono/anime-repo/raw/repo/index.pb",
+            name = "Yūzōnō",
+            badgeLabel = "yuzono",
+            signingKey = "fingerprint",
+            contact = ExtensionStore.Contact(website = "https://yuzono.example", discord = null),
+            isLegacy = false,
+            extensionListUrl = null,
+        )
+        coEvery {
+            repository.insert("https://example.org/rwibu-anime-extensions/repo/index.min.json")
+        } returns Result.success(Unit)
+        coEvery { repository.getAll() } returns listOf(redirected)
+        val interactor = CreateAnimeExtensionRepo(repository)
+
+        val result = interactor.await(
+            "https://example.org/rwibu-anime-extensions/repo/index.min.json",
+            "RWibu Anime",
+        )
+
+        result shouldBe CreateAnimeExtensionRepo.Result.Success
+        coVerify { repository.setCustomName(redirected.indexUrl, "RWibu Anime") }
+    }
+
+    @Test
+    fun `an unreachable repo is reported as an error without inserting a local fallback`() = runTest {
         val repository = mockk<AnimeExtensionStoreRepository>(relaxed = true)
         coEvery { repository.insert("https://example.org/repo/index.min.json") } returns Result.failure(
             IllegalStateException("offline"),
         )
+        coEvery { repository.getAll() } returns emptyList()
         val interactor = CreateAnimeExtensionRepo(repository)
 
         val result = interactor.await(
             indexUrl = "https://example.org/repo/index.min.json",
             displayName = "Offline Repo",
-            forceLocalInsert = true,
         )
 
-        result shouldBe CreateAnimeExtensionRepo.Result.Success
-        coVerify {
-            repository.insertFromPreference(
-                "https://example.org/repo/repo.json",
-                "Offline Repo",
-            )
-        }
+        result shouldBe CreateAnimeExtensionRepo.Result.Error
+        coVerify(exactly = 0) { repository.insertFromPreference(any(), any()) }
     }
 }

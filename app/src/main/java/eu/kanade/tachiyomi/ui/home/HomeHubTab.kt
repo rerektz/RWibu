@@ -778,9 +778,7 @@ object HomeHubTab : Tab {
     private val uiPreferences: UiPreferences by injectLazy()
     private val activityDataRepository: tachiyomi.domain.achievement.repository.ActivityDataRepository by injectLazy()
     private val userProfilePreferences: UserProfilePreferences by injectLazy()
-    private val discoveryPreferences: eu.kanade.domain.discovery.service.DiscoveryPreferences by injectLazy()
     private val discoveryRepository: tachiyomi.domain.discovery.repository.DiscoveryRepository by injectLazy()
-    private val checkedBindingBackfillInProcess = java.util.concurrent.atomic.AtomicBoolean(false)
 
     override val options: TabOptions
         @Composable
@@ -896,8 +894,7 @@ object HomeHubTab : Tab {
         val homeHeroCtaMode = HomeHeroCtaMode.fromKey(homeHeroCtaModeKey)
         val homeHubRecentCardModeKey by userProfilePreferences.homeHubRecentCardMode().collectAsStateWithLifecycle()
         val homeHubRecentCardMode = HomeHubRecentCardMode.fromKey(homeHubRecentCardModeKey)
-        val homeHeroModeKey by discoveryPreferences.homeHeroMode().collectAsStateWithLifecycle()
-        val homeHeroMode = eu.kanade.domain.ui.model.HomeHeroMode.fromKey(homeHeroModeKey)
+        val homeHeroMode = eu.kanade.domain.ui.model.HomeHeroMode.Continue
 
         val homeHeaderGreetingAlignRight by userProfilePreferences
             .homeHeaderGreetingAlignRight()
@@ -994,65 +991,6 @@ object HomeHubTab : Tab {
             }
         }
 
-        // Страховка расписания ленты «Для тебя»: идемпотентно (ExistingPeriodicWorkPolicy.UPDATE),
-        // покрывает первый запуск, dev-сборки (миграция 208f) и восстановление после очистки данных.
-        LaunchedEffect(Unit) {
-            eu.kanade.tachiyomi.data.discovery.DiscoveryUpdateJob.setupTask(context)
-            // Backfill после апгрейда: кэш старше миграции 58 хранит SOURCE-строки без
-            // привязки (source_id NULL) — на них direct open деградировал бы в шторку,
-            // пока ленту не обновили вручную. Разовый чек на версию приложения + тихая
-            // перегенерация при наличии непривязанных SOURCE-строк.
-            if (checkedBindingBackfillInProcess.compareAndSet(false, true)) {
-                eu.kanade.tachiyomi.data.discovery.scheduleDiscoveryBindingBackfill(
-                    discoveryPreferences,
-                    discoveryRepository,
-                    eu.kanade.tachiyomi.AppInfo.getVersionCode(),
-                ) { eu.kanade.tachiyomi.data.discovery.DiscoveryUpdateJob.backfillRefresh(context) }
-            }
-            if (discoveryPreferences.retirementResetVersion().get() <
-                eu.kanade.domain.discovery.service.DiscoveryPreferences.CURRENT_RETIREMENT_RESET_VERSION
-            ) {
-                val cleared = discoveryRepository.clearRetirementBlocks()
-                logcat { "[DiscoveryReset] cleared $cleared blocked titles" }
-                discoveryPreferences.retirementResetVersion().set(
-                    eu.kanade.domain.discovery.service.DiscoveryPreferences.CURRENT_RETIREMENT_RESET_VERSION,
-                )
-            }
-        }
-        // Per-media bootstrap: если лента активной вкладки никогда не генерировалась —
-        // one-shot сразу (фикс дыры: после успеха аниме манга/новеллы ждали бы до 24ч).
-        // Анти-шторм: повторная попытка не чаще DISCOVERY_BOOTSTRAP_RETRY_MS — при стойких
-        // неудачах (оффлайн, все ряды failed) свайп вкладок не перезапускает генерацию.
-        LaunchedEffect(selectedSection, profileSection, profileScreenModel) {
-            if (profileSection != selectedSection) return@LaunchedEffect
-            val mediaType = when (selectedSection) {
-                HomeHubSection.Anime -> tachiyomi.domain.discovery.model.DiscoveryMediaType.ANIME
-                HomeHubSection.Manga -> tachiyomi.domain.discovery.model.DiscoveryMediaType.MANGA
-                HomeHubSection.Novel -> tachiyomi.domain.discovery.model.DiscoveryMediaType.NOVEL
-            }
-            profileScreenModel.state
-                .map { Triple(it.isDiscoveryLoading, it.isDiscoveryRefreshing, it.discoveryPool.isEmpty()) }
-                .distinctUntilChanged()
-                .collectLatest { (isDiscoveryLoading, isDiscoveryRefreshing, isPoolEmpty) ->
-                    if (!discoveryPreferences.discoveryEnabled().get()) return@collectLatest
-                    val lastUpdatedAt = discoveryRepository.lastUpdatedAt(mediaType)
-                    val inventorySettledEmpty = !isDiscoveryLoading && !isDiscoveryRefreshing && isPoolEmpty
-                    val hasStrictFilters = discoveryPreferences.requiredGenres(mediaType).get().isNotBlank() ||
-                        discoveryPreferences.ignoredGenres(mediaType).get().isNotBlank() ||
-                        discoveryPreferences.releaseStatusFilter().get().isNotBlank()
-                    if (
-                        eu.kanade.tachiyomi.data.discovery.shouldBootstrapDiscoveryFeed(
-                            lastUpdatedAt = lastUpdatedAt,
-                            lastBootstrapAttemptAt = discoveryPreferences.bootstrapAttemptAt(mediaType).get(),
-                            hasEligibleVisibleItems = !inventorySettledEmpty,
-                            hasStrictUserFilters = hasStrictFilters,
-                        )
-                    ) {
-                        discoveryPreferences.bootstrapAttemptAt(mediaType).set(System.currentTimeMillis())
-                        eu.kanade.tachiyomi.data.discovery.DiscoveryUpdateJob.bootstrap(context, mediaType)
-                    }
-                }
-        }
         var hiddenSnackItem by remember { mutableStateOf<HomeHubDiscoveryItem?>(null) }
         // B2: теговый snackbar — (тег, число скрытых карточек, исходный медиатип для undo).
         var tagSnack by remember {

@@ -744,12 +744,6 @@ private fun HomeHubScreen(
 
     val hero = filteredContent.hero
     val history = filteredContent.history
-    val recommendations = filteredContent.recommendations
-    val discovery = filteredContent.discovery
-    // Hero (Stage/Collage) рендерит пул целиком: решение режима, рендер слота и
-    // scroll-эвристика считаются от пула, а не от тизерного окна — иначе пустой
-    // на миг тизер деградировал hero в Continue и обратно («мигание» режима).
-    val heroFeedItems = resolveStageItems(filteredContent.discoveryPool, discovery)
     val showWelcome = (state.showWelcome || state.showFilteredEmpty) && !isFiltering
     val reserveHeroSlot = shouldReserveHomeHubHeroSlot(
         hasHero = state.hero != null,
@@ -757,47 +751,17 @@ private fun HomeHubScreen(
         showWelcome = showWelcome,
         isFiltering = isFiltering,
     )
-    val heroPresentation = resolveHeroPresentation(
-        prefMode = heroMode,
-        discoveryEnabled = state.discoveryEnabled,
-        discoveryCount = heroFeedItems.size,
-    )
-    // Auto keeps the discovery slot only after discovery produced content once:
-    // on a cold start the Continue hero must stay. Explicit discovery modes keep
-    // their slot regardless of the current count.
-    val hasPreviousDiscoveryContent = state.discoveryLastUpdated != null ||
-        filteredContent.discoveryPool.isNotEmpty()
-    val keepDiscoveryHeroSlot = shouldKeepDiscoveryHeroSlot(
-        preferredMode = heroMode,
-        discoveryEnabled = state.discoveryEnabled,
-        isFiltering = isFiltering,
-        hasPreviousDiscoveryContent = hasPreviousDiscoveryContent,
-    )
-    // Коллаж и гибрид уже отображают «Для тебя» в слоте героя; для них нижний дублирующий ряд не нужен.
-    val forYouItems = resolveForYouItems(
-        heroPresentation = heroPresentation,
-        hasHero = hero != null,
-        discovery = discovery,
-    )
-    // В Collage/Stage hero-слот занят «Для тебя»: возвращаем последний прочитанный
-    // тайтл первым элементом ряда «Недавно просмотренные» (без визуального выделения —
-    // пользователь и так знает, что читал последним).
-    val historyItems = remember(history, hero, heroPresentation, section, keepDiscoveryHeroSlot) {
-        val historyPresentation = if (keepDiscoveryHeroSlot && heroPresentation == HomeHeroMode.Continue) {
-            HomeHeroMode.Stage
-        } else {
-            heroPresentation
-        }
-        prependLastReadHero(hero, history, historyPresentation, section)
+    // Home hub keeps only the Continue hero; discovery/recommendation feeds are not rendered.
+    val heroPresentation = HomeHeroMode.Continue
+    val historyItems = remember(history, hero, heroPresentation, section) {
+        prependLastReadHero(hero, history, heroPresentation, section)
     }
-    // Считается после historyItems: scroll-эвристика обязана видеть ряд вместе
-    // с возвращённым последним прочитанным (иначе расхождение с рендером).
     val enableScroll = shouldEnableHomeHubScroll(
         showWelcome = showWelcome,
         historyCount = historyItems.size,
-        recommendationCount = recommendations.size,
-        discoveryCount = heroFeedItems.size,
-        discoveryEnabled = state.discoveryEnabled,
+        recommendationCount = 0,
+        discoveryCount = 0,
+        discoveryEnabled = false,
     )
 
     Box(Modifier.fillMaxSize()) {
@@ -813,182 +777,19 @@ private fun HomeHubScreen(
                 item(key = "welcome", contentType = "home_hub_welcome") {
                     WelcomeSection(onBrowseClick = onBrowseClick, onExtensionClick = onExtensionClick)
                 }
-                // Онбординг не должен лишать discovery: тизер под приветственным блоком.
-                if (shouldShowForYouSection(state.discoveryEnabled)) {
-                    item(key = "for_you_welcome", contentType = "home_hub_for_you") {
-                        ForYouSection(
-                            items = discovery,
-                            coverMediaType = section.toDiscoveryMediaType(),
-                            onMoreClick = onForYouMoreClick,
-                            onItemClick = { openTeaser(it) },
-                            onLongClick = { longPressItem = it },
-                            isRefreshing = state.isDiscoveryRefreshing,
-                            onRefreshClick = onDiscoveryRefreshClick,
-                            tracker = exposureTracker,
-                            isSectionActive = isSectionActive,
-                            isResumed = isResumed,
-                            poolSize = state.discoveryPool.size,
-                            failedSourceCount = state.discoveryFailedSourceCount,
-                            emptyState = resolveForYouEmptyState(
-                                discoveryEnabled = state.discoveryEnabled,
-                                isRefreshing = state.isDiscoveryRefreshing,
-                                hasItems = discovery.isNotEmpty(),
-                                lastUpdatedAt = state.discoveryLastUpdated,
-                                isFailed = state.isDiscoveryFailed,
-                                isLoading = state.isDiscoveryLoading,
-                            ),
-                        )
-                    }
-                }
             } else {
-                if (
-                    keepDiscoveryHeroSlot || shouldRenderHomeHubHeroSlot(
-                        heroPresentation = heroPresentation,
-                        hasHero = hero != null,
-                        reserveHeroSlot = reserveHeroSlot,
-                        hasDiscovery = heroFeedItems.isNotEmpty(),
-                    )
-                ) {
+                if (hero != null || reserveHeroSlot) {
                     item(key = "hero", contentType = "home_hub_hero") {
-                        when {
-                            keepDiscoveryHeroSlot && heroPresentation == HomeHeroMode.Continue -> {
-                                val heroEmptyState = resolveForYouEmptyState(
-                                    discoveryEnabled = state.discoveryEnabled,
-                                    isRefreshing = state.isDiscoveryRefreshing,
-                                    hasItems = heroFeedItems.isNotEmpty(),
-                                    lastUpdatedAt = state.discoveryLastUpdated,
-                                    isFailed = state.isDiscoveryFailed,
-                                    isLoading = state.isDiscoveryLoading,
-                                )
-                                val skeletonStyle = if (
-                                    heroFeedItems.isEmpty() && heroEmptyState == ForYouEmptyState.REFRESHING
-                                ) {
-                                    resolveDiscoveryHeroSkeletonStyle(
-                                        preferredMode = heroMode,
-                                        discoveryEnabled = state.discoveryEnabled,
-                                        isFiltering = isFiltering,
-                                        keepDiscoveryHeroSlot = keepDiscoveryHeroSlot,
-                                    )
-                                } else {
-                                    null
-                                }
-                                when (skeletonStyle) {
-                                    DiscoveryHeroSkeletonStyle.STAGE -> DiscoveryHeroStageSkeleton(
-                                        onMoreClick = onForYouMoreClick,
-                                    )
-                                    DiscoveryHeroSkeletonStyle.COLLAGE -> DiscoveryHeroCollageSkeleton(
-                                        onMoreClick = onForYouMoreClick,
-                                    )
-                                    DiscoveryHeroSkeletonStyle.HYBRID -> if (hero != null) {
-                                        Column {
-                                            HeroSection(
-                                                hero = hero,
-                                                section = section,
-                                                ctaMode = heroCtaMode,
-                                                compact = true,
-                                                onPlayClick = onPlayHero,
-                                                onEntryClick = { onEntryClick(hero.entryId) },
-                                            )
-                                            HybridDiscoveryStripSkeleton(
-                                                onMoreClick = onForYouMoreClick,
-                                                isRefreshing = state.isDiscoveryRefreshing,
-                                                onRefreshClick = onDiscoveryRefreshClick,
-                                            )
-                                        }
-                                    } else {
-                                        HybridDiscoveryStripSkeleton(
-                                            onMoreClick = onForYouMoreClick,
-                                            isRefreshing = state.isDiscoveryRefreshing,
-                                            onRefreshClick = onDiscoveryRefreshClick,
-                                        )
-                                    }
-                                    DiscoveryHeroSkeletonStyle.TEASER_ROW, null -> Box(
-                                        modifier = Modifier.fillMaxWidth().heightIn(min = 280.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        ForYouSection(
-                                            items = heroFeedItems,
-                                            coverMediaType = section.toDiscoveryMediaType(),
-                                            onMoreClick = onForYouMoreClick,
-                                            onItemClick = { openTeaser(it) },
-                                            onLongClick = { longPressItem = it },
-                                            isRefreshing = state.isDiscoveryRefreshing,
-                                            onRefreshClick = onDiscoveryRefreshClick,
-                                            tracker = exposureTracker,
-                                            isSectionActive = isSectionActive,
-                                            isResumed = isResumed,
-                                            poolSize = state.discoveryPool.size,
-                                            failedSourceCount = state.discoveryFailedSourceCount,
-                                            emptyState = heroEmptyState,
-                                        )
-                                    }
-                                }
-                            }
-                            // Ветка stage идёт первой: при наличии hero она обязана перебивать HeroSection,
-                            // иначе режим не отрисуется никогда.
-                            heroPresentation == HomeHeroMode.Stage -> DiscoveryHeroStage(
-                                items = heroFeedItems,
-                                coverMediaType = section.toDiscoveryMediaType(),
-                                onMoreClick = onForYouMoreClick,
-                                onItemClick = { openTeaser(it) },
-                                onLongClick = { longPressItem = it },
-                                isSectionActive = isSectionActive,
-                                onItemFocused = { item ->
-                                    exposureTracker.recordStageFocus(item, isSectionActive, isResumed)
-                                },
-                            )
-                            heroPresentation == HomeHeroMode.Collage -> DiscoveryHeroCollage(
-                                items = heroFeedItems,
-                                coverMediaType = section.toDiscoveryMediaType(),
-                                onMoreClick = onForYouMoreClick,
-                                onItemClick = { openTeaser(it) },
-                                onLongClick = { longPressItem = it },
-                                onItemFocused = { item ->
-                                    exposureTracker.recordStageFocus(item, isSectionActive, isResumed)
-                                },
-                            )
-                            heroPresentation == HomeHeroMode.Hybrid && hero != null -> Column {
-                                HeroSection(
-                                    hero = hero,
-                                    section = section,
-                                    ctaMode = heroCtaMode,
-                                    compact = true,
-                                    onPlayClick = onPlayHero,
-                                    onEntryClick = { onEntryClick(hero.entryId) },
-                                )
-                                HybridDiscoveryStrip(
-                                    items = discovery,
-                                    coverMediaType = section.toDiscoveryMediaType(),
-                                    onMoreClick = onForYouMoreClick,
-                                    onItemClick = { openTeaser(it) },
-                                    onLongClick = { longPressItem = it },
-                                    isRefreshing = state.isDiscoveryRefreshing,
-                                    onRefreshClick = onDiscoveryRefreshClick,
-                                    tracker = exposureTracker,
-                                    isSectionActive = isSectionActive,
-                                    isResumed = isResumed,
-                                )
-                            }
-                            heroPresentation == HomeHeroMode.Hybrid && hero == null -> HybridDiscoveryStrip(
-                                items = discovery,
-                                coverMediaType = section.toDiscoveryMediaType(),
-                                onMoreClick = onForYouMoreClick,
-                                onItemClick = { openTeaser(it) },
-                                onLongClick = { longPressItem = it },
-                                isRefreshing = state.isDiscoveryRefreshing,
-                                onRefreshClick = onDiscoveryRefreshClick,
-                                tracker = exposureTracker,
-                                isSectionActive = isSectionActive,
-                                isResumed = isResumed,
-                            )
-                            hero != null -> HeroSection(
+                        if (hero != null) {
+                            HeroSection(
                                 hero = hero,
                                 section = section,
                                 ctaMode = heroCtaMode,
                                 onPlayClick = onPlayHero,
                                 onEntryClick = { onEntryClick(hero.entryId) },
                             )
-                            else -> HeroSectionPlaceholder()
+                        } else {
+                            HeroSectionPlaceholder()
                         }
                     }
                 }
@@ -1013,50 +814,6 @@ private fun HomeHubScreen(
                             section = section,
                             onEntryClick = onEntryClick,
                             onViewAllClick = onHistoryClick,
-                        )
-                    }
-                }
-
-                if (
-                    shouldShowForYouSection(state.discoveryEnabled) && !keepDiscoveryHeroSlot &&
-                    heroPresentation != HomeHeroMode.Collage &&
-                    heroPresentation != HomeHeroMode.Stage &&
-                    (forYouItems.isNotEmpty() || discovery.isEmpty())
-                ) {
-                    item(key = "for_you", contentType = "home_hub_for_you") {
-                        ForYouSection(
-                            items = forYouItems,
-                            coverMediaType = section.toDiscoveryMediaType(),
-                            onMoreClick = onForYouMoreClick,
-                            onItemClick = { openTeaser(it) },
-                            onLongClick = { longPressItem = it },
-                            isRefreshing = state.isDiscoveryRefreshing,
-                            onRefreshClick = onDiscoveryRefreshClick,
-                            tracker = exposureTracker,
-                            isSectionActive = isSectionActive,
-                            isResumed = isResumed,
-                            poolSize = state.discoveryPool.size,
-                            failedSourceCount = state.discoveryFailedSourceCount,
-                            emptyState = resolveForYouEmptyState(
-                                discoveryEnabled = state.discoveryEnabled,
-                                isRefreshing = state.isDiscoveryRefreshing,
-                                hasItems = forYouItems.isNotEmpty(),
-                                lastUpdatedAt = state.discoveryLastUpdated,
-                                isFailed = state.isDiscoveryFailed,
-                                isLoading = state.isDiscoveryLoading,
-                            ),
-                        )
-                    }
-                }
-
-                if (recommendations.isNotEmpty()) {
-                    item(key = "recommendations", contentType = "home_hub_recommendations") {
-                        RecommendationsGrid(
-                            recommendations = recommendations,
-                            section = section,
-                            recentCardMode = recentCardMode,
-                            onEntryClick = onEntryClick,
-                            onMoreClick = onLibraryClick,
                         )
                     }
                 }

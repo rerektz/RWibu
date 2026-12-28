@@ -24,7 +24,7 @@ class MoreMenuEntriesTest {
             isDebugBuild = false,
         )
 
-        available.size shouldBe 15
+        available.size shouldBe 5
         available shouldNotContain MoreEntryId.LATTICE_GRID
         available shouldNotContain MoreEntryId.DEBUG_APP_UPDATE
         available shouldNotContain MoreEntryId.DEBUG_CRYSTAL
@@ -38,44 +38,44 @@ class MoreMenuEntriesTest {
     fun `saved order wins and unknown entries are appended in default order`() {
         val layout = resolveMoreMenuLayout(
             available = setOf(
-                MoreEntryId.HELP,
+                MoreEntryId.DOWNLOADS,
                 MoreEntryId.SETTINGS,
                 MoreEntryId.ABOUT,
-                MoreEntryId.STATS,
+                MoreEntryId.DATA_STORAGE,
             ),
-            savedOrderRaw = "HELP,SETTINGS,ABOUT",
+            savedOrderRaw = "DOWNLOADS,SETTINGS,ABOUT",
             hiddenRaw = emptySet(),
         )
 
         layout.visible shouldContainExactly listOf(
-            MoreEntryId.HELP,
+            MoreEntryId.DOWNLOADS,
             MoreEntryId.SETTINGS,
             MoreEntryId.ABOUT,
-            MoreEntryId.STATS,
+            MoreEntryId.DATA_STORAGE,
         )
     }
 
     @Test
     fun `unknown and stale ids are ignored`() {
         val layout = resolveMoreMenuLayout(
-            available = setOf(MoreEntryId.SETTINGS, MoreEntryId.HELP),
-            savedOrderRaw = "HELP,BOGUS_ENTRY,SETTINGS",
+            available = setOf(MoreEntryId.SETTINGS, MoreEntryId.DOWNLOADS),
+            savedOrderRaw = "DOWNLOADS,BOGUS_ENTRY,SETTINGS",
             hiddenRaw = setOf("ALSO_BOGUS"),
         )
 
-        layout.visible shouldContainExactly listOf(MoreEntryId.HELP, MoreEntryId.SETTINGS)
+        layout.visible shouldContainExactly listOf(MoreEntryId.DOWNLOADS, MoreEntryId.SETTINGS)
         layout.hidden shouldBe emptyList()
     }
 
     @Test
     fun `unavailable entries never render even when saved`() {
         val layout = resolveMoreMenuLayout(
-            available = setOf(MoreEntryId.SETTINGS, MoreEntryId.HELP),
-            savedOrderRaw = "BOGUS_ENTRY,HELP,SETTINGS",
+            available = setOf(MoreEntryId.SETTINGS, MoreEntryId.DOWNLOADS),
+            savedOrderRaw = "BOGUS_ENTRY,DOWNLOADS,SETTINGS",
             hiddenRaw = emptySet(),
         )
 
-        layout.visible shouldContainExactly listOf(MoreEntryId.HELP, MoreEntryId.SETTINGS)
+        layout.visible shouldContainExactly listOf(MoreEntryId.DOWNLOADS, MoreEntryId.SETTINGS)
     }
 
     @Test
@@ -83,15 +83,15 @@ class MoreMenuEntriesTest {
         val layout = resolveMoreMenuLayout(
             available = setOf(
                 MoreEntryId.SETTINGS,
-                MoreEntryId.STATS,
+                MoreEntryId.DATA_STORAGE,
                 MoreEntryId.ABOUT,
             ),
-            savedOrderRaw = "ABOUT,STATS,SETTINGS",
-            hiddenRaw = setOf("STATS", "ABOUT"),
+            savedOrderRaw = "ABOUT,DATA_STORAGE,SETTINGS",
+            hiddenRaw = setOf("DATA_STORAGE", "ABOUT"),
         )
 
         layout.visible shouldContainExactly listOf(MoreEntryId.SETTINGS)
-        layout.hidden shouldContainExactly listOf(MoreEntryId.ABOUT, MoreEntryId.STATS)
+        layout.hidden shouldContainExactly listOf(MoreEntryId.ABOUT, MoreEntryId.DATA_STORAGE)
     }
 
     @Test
@@ -108,33 +108,33 @@ class MoreMenuEntriesTest {
 
     @Test
     fun `order serialization round trips and drops unknown ids`() {
-        serializeMoreMenuOrder(listOf(MoreEntryId.SETTINGS, MoreEntryId.HELP)) shouldBe "SETTINGS,HELP"
+        serializeMoreMenuOrder(listOf(MoreEntryId.SETTINGS, MoreEntryId.DOWNLOADS)) shouldBe "SETTINGS,DOWNLOADS"
         serializeMoreMenuOrder(emptyList()) shouldBe ""
-        parseMoreMenuOrder("SETTINGS,HELP") shouldContainExactly listOf(MoreEntryId.SETTINGS, MoreEntryId.HELP)
-        parseMoreMenuOrder("SETTINGS,BOGUS,HELP") shouldContainExactly listOf(
+        parseMoreMenuOrder("SETTINGS,DOWNLOADS") shouldContainExactly listOf(MoreEntryId.SETTINGS, MoreEntryId.DOWNLOADS)
+        parseMoreMenuOrder("SETTINGS,BOGUS,DOWNLOADS") shouldContainExactly listOf(
             MoreEntryId.SETTINGS,
-            MoreEntryId.HELP,
+            MoreEntryId.DOWNLOADS,
         )
         parseMoreMenuOrder("") shouldBe emptyList()
     }
 
     @Test
     fun `move reorders and clamps out of range targets`() {
-        val order = listOf(MoreEntryId.SETTINGS, MoreEntryId.STATS, MoreEntryId.HELP)
+        val order = listOf(MoreEntryId.SETTINGS, MoreEntryId.DATA_STORAGE, MoreEntryId.DOWNLOADS)
 
         moveMoreMenuEntry(order, from = 0, to = 2) shouldContainExactly listOf(
-            MoreEntryId.STATS,
-            MoreEntryId.HELP,
+            MoreEntryId.DATA_STORAGE,
+            MoreEntryId.DOWNLOADS,
             MoreEntryId.SETTINGS,
         )
         moveMoreMenuEntry(order, from = 2, to = 0) shouldContainExactly listOf(
-            MoreEntryId.HELP,
+            MoreEntryId.DOWNLOADS,
             MoreEntryId.SETTINGS,
-            MoreEntryId.STATS,
+            MoreEntryId.DATA_STORAGE,
         )
         moveMoreMenuEntry(order, from = 0, to = 99) shouldContainExactly listOf(
-            MoreEntryId.STATS,
-            MoreEntryId.HELP,
+            MoreEntryId.DATA_STORAGE,
+            MoreEntryId.DOWNLOADS,
             MoreEntryId.SETTINGS,
         )
         moveMoreMenuEntry(order, from = -1, to = 1) shouldContainExactly order

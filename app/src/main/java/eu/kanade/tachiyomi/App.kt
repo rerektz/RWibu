@@ -151,7 +151,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     @OptIn(DelicateCoilApi::class)
     private fun seedDefaultExtensionRepos() {
         val prefs = getSharedPreferences("rwibu_seed_prefs", MODE_PRIVATE)
-        if (prefs.getBoolean("default_repos_seeded_v3", false)) return
+        if (prefs.getBoolean("default_repos_seeded_v4", false)) return
         ProcessLifecycleOwner.get().lifecycleScope.launch(Dispatchers.IO) {
             runCatching {
                 val sourcePrefs = Injekt.get<eu.kanade.domain.source.service.SourcePreferences>()
@@ -180,7 +180,6 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                     .await(
                         indexUrl = "https://raw.githubusercontent.com/rerektz/rwibu-manga-extensions/repo/index.json",
                         displayName = "RWibu Manga",
-                        forceLocalInsert = true,
                     )
             }.onFailure { err ->
                 logcat(LogPriority.WARN) { "Failed to seed manga repo: ${err.message}" }
@@ -188,13 +187,11 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             val mangaOk = mangaRes is mihon.domain.extensionrepo.manga.interactor.CreateMangaExtensionRepo.Result.Success ||
                 mangaRes is mihon.domain.extensionrepo.manga.interactor.CreateMangaExtensionRepo.Result.RepoAlreadyExists ||
                 mangaRes is mihon.domain.extensionrepo.manga.interactor.CreateMangaExtensionRepo.Result.DuplicateFingerprint
-
             val animeRes = runCatching {
                 Injekt.get<mihon.domain.extensionrepo.anime.interactor.CreateAnimeExtensionRepo>()
                     .await(
                         indexUrl = "https://raw.githubusercontent.com/rerektz/rwibu-anime-extensions/repo/index.min.json",
                         displayName = "RWibu Anime",
-                        forceLocalInsert = true,
                     )
             }.onFailure { err ->
                 logcat(LogPriority.WARN) { "Failed to seed anime repo: ${err.message}" }
@@ -202,9 +199,19 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             val animeOk = animeRes is mihon.domain.extensionrepo.anime.interactor.CreateAnimeExtensionRepo.Result.Success ||
                 animeRes is mihon.domain.extensionrepo.anime.interactor.CreateAnimeExtensionRepo.Result.RepoAlreadyExists ||
                 animeRes is mihon.domain.extensionrepo.anime.interactor.CreateAnimeExtensionRepo.Result.DuplicateFingerprint
+            if (animeOk) {
+                // The legacy anime repo redirects through repo.json to the Yuzono store; the old
+                // placeholder row is left behind and must go so only the trusted store remains.
+                runCatching {
+                    val repo = Injekt.get<mihon.domain.extensionstore.anime.repository.AnimeExtensionStoreRepository>()
+                    repo.remove("https://raw.githubusercontent.com/rerektz/rwibu-anime-extensions/repo/repo.json")
+                }.onFailure { err ->
+                    logcat(LogPriority.WARN) { "Failed to repair anime repo: ${err.message}" }
+                }
+            }
 
             if (novelOk && mangaOk && animeOk) {
-                prefs.edit().putBoolean("default_repos_seeded_v3", true).apply()
+                prefs.edit().putBoolean("default_repos_seeded_v4", true).apply()
             }
 
             runCatching {

@@ -1,5 +1,8 @@
 package eu.kanade.tachiyomi.extension.novel.repo
 
+import eu.kanade.tachiyomi.extension.novel.api.parseNovelPluginVersion
+import eu.kanade.tachiyomi.extension.novel.normalizeNovelLang
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -23,7 +26,7 @@ internal data class NovelPluginRepoEntryDto(
     val name: String,
     val site: String,
     val lang: String,
-    val version: Int,
+    val version: JsonPrimitive,
     val url: String,
     val iconUrl: String? = null,
     @SerialName("customJS") val customJsUrl: String? = null,
@@ -35,8 +38,8 @@ internal data class NovelPluginRepoEntryDto(
         id = id,
         name = name,
         site = site,
-        lang = lang,
-        version = version,
+        lang = normalizeNovelLang(lang),
+        version = parseNovelPluginVersion(version),
         url = url,
         iconUrl = iconUrl,
         customJsUrl = customJsUrl,

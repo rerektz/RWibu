@@ -139,13 +139,6 @@ internal fun mainSettingsNavigationItems(): List<SettingsNavigationItem> = listO
         screen = SettingsBrowseScreen,
     ),
     SettingsNavigationItem(
-        key = "discovery",
-        titleRes = AYMR.strings.pref_discovery_title,
-        subtitleRes = AYMR.strings.pref_discovery_summary,
-        icon = Icons.Outlined.AutoAwesome,
-        screen = SettingsDiscoveryScreen,
-    ),
-    SettingsNavigationItem(
         key = "data_storage",
         titleRes = MR.strings.label_data_storage,
         subtitleRes = MR.strings.pref_backup_summary,

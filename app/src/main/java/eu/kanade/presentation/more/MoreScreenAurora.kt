@@ -125,25 +125,8 @@ fun MoreScreenAurora(
     val entries = listOfNotNull(
         MoreEntry(MoreEntryId.MOVED_TAB, onClick = onClickAlt),
         MoreEntry(MoreEntryId.SETTINGS, onClick = onSettingsClick),
-        MoreEntry(MoreEntryId.PLAYER_SETTINGS, onClick = onPlayerSettingsClick),
-        MoreEntry(MoreEntryId.READER_MANGA, onClick = onMangaReaderSettingsClick),
-        MoreEntry(MoreEntryId.READER_NOVEL, onClick = onNovelReaderSettingsClick),
-        MoreEntry(MoreEntryId.QUOTES, onClick = onNovelQuotesClick),
-        MoreEntry(MoreEntryId.STATS, onClick = onStatsClick),
         MoreEntry(MoreEntryId.DATA_STORAGE, onClick = onDataStorageClick),
-        MoreEntry(MoreEntryId.UPDATE_ERRORS, onClick = onLibraryUpdateErrorsClick),
         MoreEntry(MoreEntryId.DOWNLOADS, subtitle = downloadSubtitle, onClick = onDownloadClick),
-        MoreEntry(MoreEntryId.CATEGORIES, onClick = onCategoriesClick),
-        MoreEntry(
-            id = MoreEntryId.DOWNLOADED_ONLY,
-            checked = downloadedOnly,
-            onCheckedChange = onDownloadedOnlyChange,
-        ),
-        MoreEntry(
-            id = MoreEntryId.INCOGNITO,
-            checked = incognitoMode,
-            onCheckedChange = onIncognitoModeChange,
-        ),
         MoreEntry(MoreEntryId.ABOUT, onClick = onAboutClick),
         // Safety net for the Frame resonance easter egg: once every carrier is
         // latched the Grid must always be reachable by hand.
@@ -210,7 +193,6 @@ fun MoreScreenAurora(
         } else {
             null
         },
-        MoreEntry(MoreEntryId.HELP, onClick = onHelpClick),
     )
     val entriesById = entries.associateBy { it.id }
 

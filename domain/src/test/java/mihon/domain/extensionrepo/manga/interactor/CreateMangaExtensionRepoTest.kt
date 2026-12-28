@@ -36,26 +36,21 @@ class CreateMangaExtensionRepoTest {
     }
 
     @Test
-    fun `forceLocalInsert normalizes legacy index url and inserts preference store`() = runTest {
+    fun `an unreachable repo is reported as an error without inserting a local fallback`() = runTest {
         val repository = mockk<MangaExtensionStoreRepository>(relaxed = true)
         coEvery { repository.insert("https://example.org/repo/index.min.json") } returns Result.failure(
             IllegalStateException("offline"),
         )
+        coEvery { repository.getAll() } returns emptyList()
         val interactor = CreateMangaExtensionRepo(repository)
 
         val result = interactor.await(
             indexUrl = "https://example.org/repo/index.min.json",
             displayName = "Offline Repo",
-            forceLocalInsert = true,
         )
 
-        result shouldBe CreateMangaExtensionRepo.Result.Success
-        coVerify {
-            repository.insertFromPreference(
-                "https://example.org/repo/repo.json",
-                "Offline Repo",
-            )
-        }
+        result shouldBe CreateMangaExtensionRepo.Result.Error
+        coVerify(exactly = 0) { repository.insertFromPreference(any(), any()) }
     }
 
     @Test

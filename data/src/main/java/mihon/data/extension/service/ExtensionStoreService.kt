@@ -1,6 +1,7 @@
 package mihon.data.extension.service
 
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.awaitSuccess
 import kotlinx.serialization.decodeFromByteArray
@@ -174,9 +175,23 @@ class ExtensionStoreService(
                 }
             } else {
                 val storeBaseUrl = store.indexUrl.toExtensionStoreBaseUrl()
-                withDecodedBody(storeBaseUrl.toLegacyExtensionIndexUrl()) { source ->
-                    json.decodeFromBufferedSource<List<NetworkLegacyExtension>>(source)
-                        .mapNotNull { it.toAvailableExtensionData(store, storeBaseUrl) }
+                val decodeList = { source: BufferedSource ->
+                    if (source.peek().readByte() == JSON_OBJECT_PREFIX) {
+                        decodeEmbeddedExtensionListBody(source, media, store)
+                    } else {
+                        json.decodeFromBufferedSource<List<NetworkLegacyExtension>>(source)
+                            .mapNotNull { it.toAvailableExtensionData(store, storeBaseUrl) }
+                    }
+                }
+                if (store.indexUrl.endsWith("/index.json", ignoreCase = true)) {
+                    withDecodedBody(store.indexUrl, decodeList)
+                } else {
+                    try {
+                        withDecodedBody(storeBaseUrl.toLegacyExtensionIndexUrl(), decodeList)
+                    } catch (e: HttpException) {
+                        if (e.code != 404) throw e
+                        withDecodedBody("$storeBaseUrl/index.json", decodeList)
+                    }
                 }
             }
             Result.success(extensions)

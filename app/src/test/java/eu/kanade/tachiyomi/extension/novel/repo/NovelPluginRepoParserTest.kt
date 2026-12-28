@@ -40,6 +40,11 @@ class NovelPluginRepoParserTest {
         entry.site shouldBe "https://example.org"
         entry.lang shouldBe "en"
         entry.version shouldBe 3
+        val lnReaderEntry = parser.parse(
+            json.replace("\"version\": 3", "\"version\": \"1.1.5\"").replace("\"en\"", "\"Bahasa Indonesia\""),
+        ).single()
+        lnReaderEntry.version shouldBe 1_001_005
+        lnReaderEntry.lang shouldBe "id"
         entry.url shouldBe "https://example.org/novel.js"
         entry.iconUrl shouldBe "https://example.org/icon.png"
         entry.customJsUrl shouldBe "https://example.org/custom.js"

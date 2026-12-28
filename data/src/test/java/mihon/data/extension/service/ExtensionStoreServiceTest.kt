@@ -54,6 +54,16 @@ class ExtensionStoreServiceTest {
     }
 
     @Test
+    fun `legacy catalog falls back to index json when minified index is missing`() = runTest {
+        server.enqueue(MockResponse().setResponseCode(404))
+        server.enqueue(MockResponse().setBody("[]"))
+
+        service.getExtensions(legacyStore()).getOrThrow().size shouldBe 0
+        server.takeRequest().path shouldBe "/repo/index.min.json"
+        server.takeRequest().path shouldBe "/repo/index.json"
+    }
+
+    @Test
     fun `fetch repo json with indexV2 follows redirect`() = runTest {
         val v2Url = server.url("/v2/store.json").toString()
         server.enqueue(
@@ -356,6 +366,10 @@ class ExtensionStoreServiceTest {
                 extension.libVersion shouldBe 1.6
                 extension.isNsfw shouldBe true
                 extension.sources.single().id shouldBe 6289731484943315811
+
+                val offlineSeed = legacyStore().copy(indexUrl = server.url("/repo/index.json").toString())
+                server.enqueue(bodyResponse(keiyoushiStyle, gzip))
+                service.getExtensions(offlineSeed).getOrThrow().single().pkgName shouldBe "str.id.pkg"
             }
             else -> error("Unknown getExtensions format: $format")
         }

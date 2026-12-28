@@ -19,9 +19,9 @@ android {
 
     defaultConfig {
         applicationId = "com.rwibu.aurora"
-        versionCode = 224
+        versionCode = 225
 
-        versionName = "1.0.3"
+        versionName = "1.0.4"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getGitSha()}\"")

@@ -11,17 +11,8 @@ enum class MoreEntryId {
     /** Bottom-nav tab moved into «More» by [eu.kanade.domain.ui.model.NavStyle]; the only path to it. */
     MOVED_TAB,
     SETTINGS,
-    PLAYER_SETTINGS,
-    READER_MANGA,
-    READER_NOVEL,
-    QUOTES,
-    STATS,
     DATA_STORAGE,
-    UPDATE_ERRORS,
     DOWNLOADS,
-    CATEGORIES,
-    DOWNLOADED_ONLY,
-    INCOGNITO,
     ABOUT,
     LATTICE_GRID,
     DEBUG_APP_UPDATE,
@@ -30,7 +21,6 @@ enum class MoreEntryId {
     DEBUG_RESET_LATTICE,
     DEBUG_FORCE_BREACH,
     DEBUG_CRYSTAL,
-    HELP,
     ;
 
     /** Pinned entries cannot be hidden: doing so would cut the only path to the destination. */
