@@ -42,11 +42,25 @@ fun normalizeNovelLang(raw: String?): String {
     return cleaned
 }
 
+// Indonesian plugin indexes often use "Bahasa <language>" names that CLDR does not expose.
+private val languageAliases = mapOf(
+    "indonesia" to "id",
+    "melayu" to "ms",
+    "inggris" to "en",
+    "jepang" to "ja",
+)
+
 private fun findLocaleLanguage(value: String): String? {
     val normalizedValue = normalizeToken(value)
     if (normalizedValue.isEmpty()) return null
 
-    return localeLookup[normalizedValue]
+    localeLookup[normalizedValue]?.let { return it }
+    languageAliases[normalizedValue]?.let { return it }
+    if (normalizedValue.startsWith("bahasa") && normalizedValue.length > "bahasa".length) {
+        val base = normalizedValue.removePrefix("bahasa")
+        return localeLookup[base] ?: languageAliases[base]
+    }
+    return null
 }
 
 private fun normalizeToken(value: String?): String {
