@@ -19,9 +19,9 @@ android {
 
     defaultConfig {
         applicationId = "com.rwibu.aurora"
-        versionCode = 222
+        versionCode = 223
 
-        versionName = "1.0.1"
+        versionName = "1.0.2"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getGitSha()}\"")
@@ -101,9 +101,9 @@ android {
     splits {
         abi {
             isEnable = true
-            isUniversalApk = true
+            isUniversalApk = false
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            include("arm64-v8a")
         }
     }
 
