@@ -6,7 +6,9 @@ import eu.kanade.tachiyomi.extension.installer.ApkExtensionKind
 import eu.kanade.tachiyomi.extension.installer.ExtensionApkFileStore
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
+import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
+import mihon.domain.extensionstore.model.toJsDelivrMirrorUrls
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
@@ -44,22 +46,36 @@ class OkHttpExtensionApkDownloader(
             }
 
             try {
-                client.newCall(GET(url)).awaitSuccess().use { response ->
-                    val contentLength = response.body.contentLength()
-                    response.body.byteStream().use { input ->
-                        partFile.outputStream().use { output ->
-                            input.copyTo(output)
+                var lastError: Exception? = null
+                var downloaded = false
+                for (candidate in listOf(url) + url.toJsDelivrMirrorUrls()) {
+                    try {
+                        partFile.delete()
+                        client.newCall(GET(candidate)).awaitSuccess().use { response ->
+                            val contentLength = response.body.contentLength()
+                            response.body.byteStream().use { input ->
+                                partFile.outputStream().use { output ->
+                                    input.copyTo(output)
+                                }
+                            }
+                            if (partFile.length() <= 0L) {
+                                throw IOException("Downloaded APK is empty")
+                            }
+                            if (contentLength > 0L && partFile.length() != contentLength) {
+                                throw IOException(
+                                    "Downloaded APK size mismatch: expected=$contentLength actual=${partFile.length()}",
+                                )
+                            }
                         }
-                    }
-                    if (partFile.length() <= 0L) {
-                        throw IOException("Downloaded APK is empty")
-                    }
-                    if (contentLength > 0L && partFile.length() != contentLength) {
-                        throw IOException(
-                            "Downloaded APK size mismatch: expected=$contentLength actual=${partFile.length()}",
-                        )
+                        downloaded = true
+                        break
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        lastError = e
                     }
                 }
+                if (!downloaded) throw lastError ?: IOException("Failed to download APK")
 
                 if (apkFile.exists() && !apkFile.delete()) {
                     throw IOException("Failed to replace previous APK: ${apkFile.absolutePath}")

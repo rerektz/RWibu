@@ -45,7 +45,7 @@ internal suspend fun MangaSource.fetchMangaMetadataUpdate(manga: SManga): SManga
         chapters = emptyList(),
         fetchDetails = true,
         fetchChapters = false,
-    ).manga
+    ).manga()
 }
 
 class MangaMetadataUpdateJob(private val context: Context, workerParams: WorkerParameters) :

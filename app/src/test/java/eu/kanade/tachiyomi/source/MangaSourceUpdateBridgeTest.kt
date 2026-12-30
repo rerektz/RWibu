@@ -27,8 +27,8 @@ class MangaSourceUpdateBridgeTest {
 
         val update = source.getMangaUpdate(manga, emptyList(), fetchDetails = true, fetchChapters = true)
 
-        update.manga.description shouldBe "from getMangaDetails"
-        update.chapters.map { it.url } shouldBe listOf("/chapter/1")
+        update.manga().description shouldBe "from getMangaDetails"
+        update.chapters().map { it.url } shouldBe listOf("/chapter/1")
         source.detailCalls shouldBe 1
         source.chapterCalls shouldBe 1
     }
@@ -39,7 +39,7 @@ class MangaSourceUpdateBridgeTest {
 
         val update = source.getMangaUpdate(manga, emptyList(), fetchDetails = true, fetchChapters = false)
 
-        update.chapters.isEmpty() shouldBe true
+        update.chapters().isEmpty() shouldBe true
         source.detailCalls shouldBe 1
         source.chapterCalls shouldBe 0
     }
@@ -50,8 +50,8 @@ class MangaSourceUpdateBridgeTest {
 
         val update = source.getMangaUpdate(manga, emptyList(), fetchDetails = true, fetchChapters = true)
 
-        update.manga.description shouldBe "from getMangaUpdate"
-        update.chapters.map { it.url } shouldBe listOf("/combined/1")
+        update.manga().description shouldBe "from getMangaUpdate"
+        update.chapters().map { it.url } shouldBe listOf("/combined/1")
     }
 
     private open class LegacySource : MangaSource {
@@ -123,7 +123,7 @@ class MangaSourceUpdateBridgeTest {
 
         val update = source.getMangaUpdate(manga, emptyList(), fetchDetails = true, fetchChapters = true)
 
-        update.chapters.size shouldBe 1
+        update.chapters().size shouldBe 1
         source.inFlightViolations shouldBe 0
     }
 

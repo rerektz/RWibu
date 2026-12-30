@@ -108,6 +108,11 @@ import logcat.LogcatLogger
 import logcat.logcat
 import mihon.core.migration.Migrator
 import mihon.core.migration.migrations.migrations
+import mihon.domain.extensionstore.anime.repository.AnimeExtensionStoreRepository
+import mihon.domain.extensionstore.manga.repository.MangaExtensionStoreRepository
+import mihon.domain.extensionstore.model.ExtensionStore
+import mihon.domain.extensionstore.model.legacyBaseUrl
+import mihon.domain.extensionstore.novel.repository.NovelExtensionStoreRepository
 import okio.Path.Companion.toOkioPath
 import org.conscrypt.Conscrypt
 import tachiyomi.core.common.i18n.stringResource
@@ -151,7 +156,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     @OptIn(DelicateCoilApi::class)
     private fun seedDefaultExtensionRepos() {
         val prefs = getSharedPreferences("rwibu_seed_prefs", MODE_PRIVATE)
-        if (prefs.getBoolean("default_repos_seeded_v4", false)) return
+        if (prefs.getBoolean("default_repos_seeded_v6", false)) return
         ProcessLifecycleOwner.get().lifecycleScope.launch(Dispatchers.IO) {
             runCatching {
                 val sourcePrefs = Injekt.get<eu.kanade.domain.source.service.SourcePreferences>()
@@ -161,10 +166,24 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                 }
             }
 
+            fun isPlaceholder(store: ExtensionStore): Boolean =
+                store.isLegacy ||
+                    store.signingKey == "NO_SIGNING_KEY" ||
+                    store.signingKey.startsWith("NOFINGERPRINT-")
+
+            val novelBase = "https://raw.githubusercontent.com/rerektz/plugnovindo/plugins/v3.0.0/.dist"
+            val novelRepo = Injekt.get<NovelExtensionStoreRepository>()
+            runCatching {
+                novelRepo.getAll()
+                    .filter { it.legacyBaseUrl().trimEnd('/') == novelBase && it.indexUrl.trimEnd('/') != novelBase }
+                    .forEach { novelRepo.remove(it.indexUrl) }
+            }.onFailure { err ->
+                logcat(LogPriority.WARN) { "Failed to clean novel repo: ${err.message}" }
+            }
             val novelRes = runCatching {
                 Injekt.get<mihon.domain.extensionrepo.novel.interactor.CreateNovelExtensionRepo>()
                     .await(
-                        url = "https://raw.githubusercontent.com/rerektz/plugnovindo/plugins/v3.0.0/.dist/plugins.min.json",
+                        url = "$novelBase/plugins.min.json",
                         displayName = "RWibu Novel",
                         forceLocalInsert = true,
                     )
@@ -175,43 +194,60 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                 novelRes is mihon.domain.extensionrepo.novel.interactor.CreateNovelExtensionRepo.Result.RepoAlreadyExists ||
                 novelRes is mihon.domain.extensionrepo.novel.interactor.CreateNovelExtensionRepo.Result.DuplicateFingerprint
 
-            val mangaRes = runCatching {
-                Injekt.get<mihon.domain.extensionrepo.manga.interactor.CreateMangaExtensionRepo>()
-                    .await(
-                        indexUrl = "https://raw.githubusercontent.com/rerektz/rwibu-manga-extensions/repo/index.json",
-                        displayName = "RWibu Manga",
-                    )
+            val mangaBase = "https://raw.githubusercontent.com/keiyoushi/extensions/repo"
+            val oldMangaBase = "https://raw.githubusercontent.com/rerektz/rwibu-manga-extensions/repo"
+            val mangaRepo = Injekt.get<MangaExtensionStoreRepository>()
+            val mangaInteractor = Injekt.get<mihon.domain.extensionrepo.manga.interactor.CreateMangaExtensionRepo>()
+            // Broken v1.0.3 placeholder rows would make insert() report RepoAlreadyExists forever,
+            // so drop them before seeding; a healthy store is never considered a placeholder.
+            // The old fork index kept stale release tags whose APK urls now 404.
+            runCatching {
+                mangaRepo.getAll()
+                    .filter {
+                        val base = it.legacyBaseUrl().trimEnd('/')
+                        base == oldMangaBase || (base == mangaBase && isPlaceholder(it))
+                    }
+                    .forEach { mangaRepo.remove(it.indexUrl) }
+            }.onFailure { err ->
+                logcat(LogPriority.WARN) { "Failed to repair manga repo: ${err.message}" }
+            }
+            runCatching {
+                mangaInteractor.await(indexUrl = "$mangaBase/index.json", displayName = "RWibu Manga")
             }.onFailure { err ->
                 logcat(LogPriority.WARN) { "Failed to seed manga repo: ${err.message}" }
-            }.getOrNull()
-            val mangaOk = mangaRes is mihon.domain.extensionrepo.manga.interactor.CreateMangaExtensionRepo.Result.Success ||
-                mangaRes is mihon.domain.extensionrepo.manga.interactor.CreateMangaExtensionRepo.Result.RepoAlreadyExists ||
-                mangaRes is mihon.domain.extensionrepo.manga.interactor.CreateMangaExtensionRepo.Result.DuplicateFingerprint
+            }
+            val mangaOk = runCatching {
+                mangaRepo.getAll().any {
+                    it.legacyBaseUrl().trimEnd('/') == mangaBase && !isPlaceholder(it)
+                }
+            }.getOrDefault(false)
+
+            val animeBase = "https://raw.githubusercontent.com/rerektz/rwibu-anime-extensions/repo"
+            val animeRedirectBase = "https://github.com/yuzono/anime-repo/raw/repo"
+            val animeRepo = Injekt.get<AnimeExtensionStoreRepository>()
+            val animeInteractor = Injekt.get<mihon.domain.extensionrepo.anime.interactor.CreateAnimeExtensionRepo>()
+            runCatching {
+                animeRepo.getAll()
+                    .filter { it.legacyBaseUrl().trimEnd('/') == animeBase && isPlaceholder(it) }
+                    .forEach { animeRepo.remove(it.indexUrl) }
+            }.onFailure { err ->
+                logcat(LogPriority.WARN) { "Failed to repair anime repo: ${err.message}" }
+            }
             val animeRes = runCatching {
-                Injekt.get<mihon.domain.extensionrepo.anime.interactor.CreateAnimeExtensionRepo>()
-                    .await(
-                        indexUrl = "https://raw.githubusercontent.com/rerektz/rwibu-anime-extensions/repo/index.min.json",
-                        displayName = "RWibu Anime",
-                    )
+                animeInteractor.await(indexUrl = "$animeBase/index.min.json", displayName = "RWibu Anime")
             }.onFailure { err ->
                 logcat(LogPriority.WARN) { "Failed to seed anime repo: ${err.message}" }
             }.getOrNull()
             val animeOk = animeRes is mihon.domain.extensionrepo.anime.interactor.CreateAnimeExtensionRepo.Result.Success ||
-                animeRes is mihon.domain.extensionrepo.anime.interactor.CreateAnimeExtensionRepo.Result.RepoAlreadyExists ||
-                animeRes is mihon.domain.extensionrepo.anime.interactor.CreateAnimeExtensionRepo.Result.DuplicateFingerprint
-            if (animeOk) {
-                // The legacy anime repo redirects through repo.json to the Yuzono store; the old
-                // placeholder row is left behind and must go so only the trusted store remains.
                 runCatching {
-                    val repo = Injekt.get<mihon.domain.extensionstore.anime.repository.AnimeExtensionStoreRepository>()
-                    repo.remove("https://raw.githubusercontent.com/rerektz/rwibu-anime-extensions/repo/repo.json")
-                }.onFailure { err ->
-                    logcat(LogPriority.WARN) { "Failed to repair anime repo: ${err.message}" }
-                }
-            }
+                    animeRepo.getAll().any { store ->
+                        val base = store.legacyBaseUrl().trimEnd('/')
+                        !isPlaceholder(store) && (base == animeBase || base == animeRedirectBase)
+                    }
+                }.getOrDefault(false)
 
             if (novelOk && mangaOk && animeOk) {
-                prefs.edit().putBoolean("default_repos_seeded_v4", true).apply()
+                prefs.edit().putBoolean("default_repos_seeded_v6", true).apply()
             }
 
             runCatching {

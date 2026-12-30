@@ -19,6 +19,7 @@ import mihon.data.extension.model.toAvailableExtensionData
 import mihon.domain.extensionstore.model.ExtensionStore
 import mihon.domain.extensionstore.model.isExtensionStoreIndexUrl
 import mihon.domain.extensionstore.model.toExtensionStoreBaseUrl
+import mihon.domain.extensionstore.model.toJsDelivrMirrorUrls
 import mihon.domain.extensionstore.model.toLegacyExtensionIndexUrl
 import mihon.domain.extensionstore.model.toLegacyExtensionRepoUrl
 import okhttp3.OkHttpClient
@@ -176,7 +177,13 @@ class ExtensionStoreService(
             } else {
                 val storeBaseUrl = store.indexUrl.toExtensionStoreBaseUrl()
                 val decodeList = { source: BufferedSource ->
-                    if (source.peek().readByte() == JSON_OBJECT_PREFIX) {
+                    // A legacy index.json can point at a protobuf/proto3 store index instead of a
+                    // JSON array; only a leading '[' means the legacy array format.
+                    if (source.peek().let { peek ->
+                            val b = peek.readByte()
+                            b == JSON_OBJECT_PREFIX || b != JSON_ARRAY_PREFIX
+                        }
+                    ) {
                         decodeEmbeddedExtensionListBody(source, media, store)
                     } else {
                         json.decodeFromBufferedSource<List<NetworkLegacyExtension>>(source)
@@ -260,8 +267,20 @@ class ExtensionStoreService(
         )
 
     private suspend fun <T> withDecodedBody(url: String, block: (BufferedSource) -> T): T {
-        val response = client.newCall(GET(url)).awaitSuccess()
-        return response.body.source().decompressIfGzipped().use(block)
+        var lastError: Exception? = null
+        for (candidate in listOf(url) + url.toJsDelivrMirrorUrls()) {
+            try {
+                val response = client.newCall(GET(candidate)).awaitSuccess()
+                return response.body.source().decompressIfGzipped().use(block)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A blocked raw host can also answer with a 200 HTML page; retry the mirror on
+                // decode failures, not only on transport errors.
+                lastError = e
+            }
+        }
+        throw lastError!!
     }
 
     internal fun BufferedSource.decompressIfGzipped(): BufferedSource {

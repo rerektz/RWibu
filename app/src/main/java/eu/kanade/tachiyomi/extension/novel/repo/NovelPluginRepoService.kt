@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
 import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
+import mihon.domain.extensionstore.model.toJsDelivrMirrorUrls
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
@@ -36,29 +37,38 @@ class NovelPluginRepoService(
 
     suspend fun fetchRepoEntries(url: String): List<NovelPluginRepoEntry> {
         return withIOContext {
-            try {
-                client.newCall(GET(url))
-                    .awaitSuccess()
-                    .use { response ->
-                        val payload = NovelIndexFormatDecoder.decodeToPluginJson(response.body.bytes())
-                        if (payload.isNullOrBlank()) {
-                            emptyList()
-                        } else {
-                            runCatching { parser.parse(payload) }
-                                .onFailure { error ->
-                                    logcat(LogPriority.ERROR, error) { "Failed to parse novel plugin repo url=$url" }
-                                }
-                                .getOrDefault(emptyList())
+            var lastError: Exception? = null
+            for (candidate in listOf(url) + url.toJsDelivrMirrorUrls()) {
+                try {
+                    val entries = client.newCall(GET(candidate))
+                        .awaitSuccess()
+                        .use { response ->
+                            val payload = NovelIndexFormatDecoder.decodeToPluginJson(response.body.bytes())
+                            if (payload.isNullOrBlank()) {
+                                emptyList()
+                            } else {
+                                runCatching { parser.parse(payload) }
+                                    .onFailure { error ->
+                                        logcat(LogPriority.ERROR, error) {
+                                            "Failed to parse novel plugin repo url=$candidate"
+                                        }
+                                    }
+                                    .getOrDefault(emptyList())
+                            }
                         }
-                    }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                // A single candidate miss is expected: repos publish different index file names
-                // and the caller falls back to the next candidate (see fetchFirstAvailable).
-                logcat(LogPriority.WARN, e) { "Failed to fetch novel plugin repo url=$url" }
-                emptyList()
+                    if (entries.isNotEmpty()) return@withIOContext entries
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // A single candidate miss is expected: repos publish different index file names
+                    // and the caller falls back to the next candidate (see fetchFirstAvailable).
+                    lastError = e
+                }
             }
+            if (lastError != null) {
+                logcat(LogPriority.WARN, lastError) { "Failed to fetch novel plugin repo url=$url" }
+            }
+            emptyList()
         }
     }
 }

@@ -485,6 +485,16 @@ abstract class HttpSource : CatalogueSource {
         return GET(page.imageUrl!!, headers)
     }
 
+    /**
+     * Returns the request for the music of [Page.musicKey], called right before it's played or
+     * downloaded.
+     *
+     * @since tachiyomix 1.7
+     */
+    protected open suspend fun musicRequest(page: Page): Request {
+        return GET(page.musicKey!!, headers)
+    }
+
     private fun triggerNextChapterPrefetch(chapter: SChapter) {
         val chapterKey = "${id}_${chapter.url}"
         val mangaKey = chapterToMangaUrl[chapterKey] ?: return

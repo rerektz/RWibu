@@ -59,6 +59,31 @@ fun String.collapseDuplicateExtensionStoreSuffix(): String {
 }
 
 /**
+ * jsDelivr CDN mirror for a GitHub raw file url, used when the device cannot reach
+ * raw.githubusercontent.com. jsDelivr resolves slashed branch names itself.
+ */
+fun String.toJsDelivrMirrorUrls(): List<String> {
+    val url = trim()
+    val path = when {
+        url.startsWith("https://raw.githubusercontent.com/", ignoreCase = true) ->
+            url.substring("https://raw.githubusercontent.com/".length)
+        url.startsWith("https://github.com/", ignoreCase = true) -> {
+            val rest = url.substring("https://github.com/".length)
+            val marker = "/raw/"
+            if (!rest.contains(marker)) return emptyList()
+            rest.substringBefore(marker) + "/" + rest.substringAfter(marker)
+        }
+        else -> return emptyList()
+    }
+    val segments = path.substringBefore('?').substringBefore('#').split('/').filter { it.isNotBlank() }
+    if (segments.size < 4) return emptyList()
+    val owner = segments[0]
+    val repo = segments[1]
+    val filePath = segments.drop(2).joinToString("/")
+    return listOf("https://cdn.jsdelivr.net/gh/$owner/$repo@$filePath")
+}
+
+/**
  * Best-effort human-readable label for a repo/store url or a plain store name.
  *
  * The repo picker dialogs and extension-screen badges used to fall back to the bare URL

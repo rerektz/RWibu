@@ -341,7 +341,7 @@ object SettingsTreasuryScreen : SearchableSettings {
                 title = unlockableManager.getUnlockableNameRes("avatar_frame_neon")?.let { stringResource(it) }
                     ?: unlockableManager.getUnlockableName("avatar_frame_neon"),
                 description = stringResource(AYMR.strings.treasury_reward_neon_frame_description),
-                accentColor = Color(0xFF00E5FF),
+                accentColor = Color(0xFFE9A44C),
                 isActive = { avatarFrameStyleKey == "neon" },
                 onApply = {
                     userProfilePreferences.avatarFrameStyle().set("neon")
@@ -590,7 +590,7 @@ object SettingsTreasuryScreen : SearchableSettings {
                 unlockableId = "special_tab_glow",
                 title = stringResource(MR.strings.reward_special_tab_glow_title),
                 description = stringResource(MR.strings.reward_special_tab_glow_desc),
-                accentColor = Color(0xFF00E5FF),
+                accentColor = Color(0xFFE9A44C),
                 isActive = { showTabGlow },
                 onApply = { uiPreferences.showTabGlow().set(true) },
                 onDeactivate = { uiPreferences.showTabGlow().set(false) },
@@ -599,7 +599,7 @@ object SettingsTreasuryScreen : SearchableSettings {
                 unlockableId = "special_navbar_aurora_celestial",
                 title = stringResource(MR.strings.reward_special_navbar_aurora_celestial_title),
                 description = stringResource(MR.strings.reward_special_navbar_aurora_celestial_desc),
-                accentColor = Color(0xFF7C4DFF),
+                accentColor = Color(0xFF9E968C),
                 isActive = { showCelestialNavbar },
                 onApply = { uiPreferences.showCelestialNavbar().set(true) },
                 onDeactivate = { uiPreferences.showCelestialNavbar().set(false) },

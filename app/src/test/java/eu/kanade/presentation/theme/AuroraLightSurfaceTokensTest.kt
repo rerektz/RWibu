@@ -10,13 +10,13 @@ class AuroraLightSurfaceTokensTest {
 
     @Test
     fun `light aurora theme exposes bright layered surfaces`() {
-        resolveAuroraSurfaceColor(AuroraColors.Light, AuroraSurfaceLevel.Glass) shouldBe Color(0xFFFDFDFD)
-        resolveAuroraSurfaceColor(AuroraColors.Light, AuroraSurfaceLevel.Strong) shouldBe Color.White
+        resolveAuroraSurfaceColor(AuroraColors.Light, AuroraSurfaceLevel.Glass) shouldBe Color(0xFFFFFFFF)
+        resolveAuroraSurfaceColor(AuroraColors.Light, AuroraSurfaceLevel.Strong) shouldBe Color(0xFFF4F0EA)
     }
 
     @Test
     fun `light aurora theme exposes readable borders and selection fills`() {
-        resolveAuroraBorderColor(AuroraColors.Light, emphasized = false) shouldBe Color.Transparent
+        resolveAuroraBorderColor(AuroraColors.Light, emphasized = false) shouldBe AuroraColors.Light.divider
         resolveAuroraSelectionContainerColor(AuroraColors.Light) shouldBe AuroraColors.Light.accent.copy(alpha = 0.14f)
         resolveAuroraSelectionBorderColor(AuroraColors.Light) shouldBe AuroraColors.Light.accent.copy(alpha = 0.28f)
     }

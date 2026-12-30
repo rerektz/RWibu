@@ -95,7 +95,7 @@ internal fun resolveAuroraHeroPrimaryMetaColor(colors: AuroraColors): Color {
     return if (colors.isDark) {
         Color.White.copy(alpha = 0.85f)
     } else {
-        Color(0xFF1E293B)
+        Color(0xFF57534E)
     }
 }
 

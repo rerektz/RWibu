@@ -59,7 +59,7 @@ internal suspend fun MangaSource.fetchMangaChaptersForUpdate(manga: SManga): Lis
         chapters = emptyList(),
         fetchDetails = false,
         fetchChapters = true,
-    ).chapters
+    ).chapters()
 }
 
 /**

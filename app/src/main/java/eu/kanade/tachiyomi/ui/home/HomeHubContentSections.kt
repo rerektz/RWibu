@@ -291,7 +291,7 @@ internal fun HeroSection(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                     baseStyle = TextStyle(
                         fontSize = if (compact) 20.sp else 28.sp,
-                        fontFamily = FontFamily(Font(R.font.montserrat_bold)),
+                        fontFamily = FontFamily(Font(R.font.domine)),
                         lineHeight = if (compact) 25.sp else 34.sp,
                         lineBreak = LineBreak.Heading,
                         shadow = visuals.textShadow,
@@ -308,7 +308,7 @@ internal fun HeroSection(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     color = Color.White,
                     fontSize = if (compact) 20.sp else 28.sp,
-                    fontFamily = FontFamily(Font(R.font.montserrat_bold)),
+                    fontFamily = FontFamily(Font(R.font.domine)),
                     lineHeight = if (compact) 25.sp else 34.sp,
                     style = TextStyle(lineBreak = LineBreak.Heading, shadow = visuals.textShadow),
                     textAlign = TextAlign.Center,

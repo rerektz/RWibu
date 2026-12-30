@@ -66,8 +66,11 @@ fun resolveAuroraBorderColor(
                 Color.White.copy(alpha = 0.08f)
             }
         } else {
-            // Light mode: borders are mostly invisible; shadow provides separation
-            Color.Transparent
+            if (emphasized) {
+                colors.accent.copy(alpha = 0.42f)
+            } else {
+                colors.divider
+            }
         }
     }
 }
@@ -191,12 +194,12 @@ private fun resolveStandardSurfaceColor(
             AuroraSurfaceLevel.Strong -> colors.cardBackground
         }
     } else {
-        // Light mode: opaque white surfaces — elevation shadow provides separation.
+        // Light mode: opaque paper surfaces — elevation shadow provides separation.
         // Semi-transparent values cause "double color" with M3 Card elevation layer.
         when (level) {
-            AuroraSurfaceLevel.Subtle -> Color(0xFFF8F9FA)
-            AuroraSurfaceLevel.Glass -> Color(0xFFFDFDFD)
-            AuroraSurfaceLevel.Strong -> Color.White
+            AuroraSurfaceLevel.Subtle -> Color(0xFFFAF7F2)
+            AuroraSurfaceLevel.Glass -> Color(0xFFFFFFFF)
+            AuroraSurfaceLevel.Strong -> Color(0xFFF4F0EA)
         }
     }
 }
@@ -262,7 +265,7 @@ fun resolveAuroraElevation(
  */
 fun resolveAuroraCardShadowColor(colors: AuroraColors): Color {
     if (colors.isDark || colors.isEInk) return Color.Transparent
-    return Color(0xFF0F172A).copy(alpha = 0.12f)
+    return Color(0xFF1C1917).copy(alpha = 0.14f)
 }
 
 /**

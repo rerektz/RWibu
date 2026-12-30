@@ -106,8 +106,9 @@ class UpdateManga(
         } else {
             null
         }
+        val remoteRating = remoteManga.rating
         val incomingRating = resolveIncomingSourceRating(
-            rawRating = remoteManga.rating,
+            rawRating = remoteRating?.let { it.score / 10f } ?: -1f,
             description = remoteManga.description,
         )
         val mergedRating = mergeRatings(
@@ -115,7 +116,7 @@ class UpdateManga(
             incoming = incomingRating,
         )
         debugLog(
-            "awaitUpdateFromSource: sourceManga title=${remoteManga.safeTitle().previewForLog()} rawRating=${remoteManga.rating} incomingRating=${incomingRating.previewFloat()} mergedRating=${mergedRating.previewFloat()} desc=${remoteManga.description.previewForLog()}",
+            "awaitUpdateFromSource: sourceManga title=${remoteManga.safeTitle().previewForLog()} rawRating=${remoteRating?.score} incomingRating=${incomingRating.previewFloat()} mergedRating=${mergedRating.previewFloat()} desc=${remoteManga.description.previewForLog()}",
         )
 
         return mangaRepository.updateManga(
@@ -126,7 +127,7 @@ class UpdateManga(
                 author = remoteManga.author,
                 artist = remoteManga.artist,
                 description = remoteManga.description,
-                genre = remoteManga.getGenres(),
+                genre = remoteManga.genres,
                 rating = mergedRating.takeIf { it >= 0f },
                 // 1.6 sources hand back context here (e.g. a rotating slug) and expect to get it
                 // back on the next call; dropping it makes later requests fail.

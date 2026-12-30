@@ -20,10 +20,15 @@ class CreateAnimeExtensionRepo(
     ): Result {
         val formattedIndexUrl = indexUrl.toHttpUrlOrNull()?.toString() ?: return Result.InvalidUrl
 
+        val previousIndexUrls = if (displayName.isNullOrBlank()) {
+            emptySet()
+        } else {
+            repository.getAll().map { it.indexUrl }.toSet()
+        }
         val insertResult = repository.insert(formattedIndexUrl)
         if (insertResult.isSuccess) {
             if (!displayName.isNullOrBlank()) {
-                renameInsertedStore(formattedIndexUrl, displayName)
+                renameInsertedStore(formattedIndexUrl, displayName, previousIndexUrls)
             }
             return Result.Success
         }
@@ -31,20 +36,29 @@ class CreateAnimeExtensionRepo(
         return handleInsertionError(formattedIndexUrl, displayName, insertResult.exceptionOrNull())
     }
 
-    private suspend fun renameInsertedStore(indexUrl: String, displayName: String) {
-        val store = findInsertedStore(indexUrl) ?: return
+    private suspend fun renameInsertedStore(
+        indexUrl: String,
+        displayName: String,
+        previousIndexUrls: Set<String>,
+    ) {
+        val store = findInsertedStore(indexUrl, previousIndexUrls) ?: return
         repository.setCustomName(store.indexUrl, displayName.takeIf { it != store.name })
     }
 
-    private suspend fun findInsertedStore(indexUrl: String): ExtensionStore? {
+    private suspend fun findInsertedStore(
+        indexUrl: String,
+        previousIndexUrls: Set<String>,
+    ): ExtensionStore? {
         // insert() persists the canonical url (e.g. .../index.min.json becomes .../repo.json), so the
         // pasted url will not match; compare the suffix-stripped bases instead.
         val base = indexUrl.toExtensionStoreBaseUrl().trimEnd('/')
         val stores = repository.getAll()
         val renamed = stores.filter { it.legacyBaseUrl().trimEnd('/') == base }
         // A redirect (legacy anime repo -> Yuzono index_v2) lands on a different host, so no base
-        // matches; the only unrenamed store left is the one insert() just wrote.
-        return renamed.firstOrNull { it.customName == null } ?: renamed.firstOrNull()
+        // matches; the row insert() just wrote is the one whose url was not present before.
+        return stores.firstOrNull { it.indexUrl !in previousIndexUrls }
+            ?: renamed.firstOrNull { !it.isLegacy }
+            ?: renamed.firstOrNull { it.customName == null }
             ?: stores.singleOrNull { it.customName == null && !it.isLegacy }
     }
 

@@ -34,7 +34,8 @@ class CreateMangaExtensionRepo(
         // insert() persists the canonical url (e.g. .../index.min.json becomes .../repo.json), so the
         // pasted url will not match; compare the suffix-stripped bases instead.
         val base = indexUrl.toExtensionStoreBaseUrl().trimEnd('/')
-        val store = repository.getAll().find { it.legacyBaseUrl().trimEnd('/') == base } ?: return
+        val renamed = repository.getAll().filter { it.legacyBaseUrl().trimEnd('/') == base }
+        val store = renamed.firstOrNull { !it.isLegacy } ?: renamed.firstOrNull() ?: return
         repository.setCustomName(store.indexUrl, displayName.takeIf { it != store.name })
     }
 

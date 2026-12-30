@@ -1,10 +1,12 @@
 package eu.kanade.presentation.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -13,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.EInkProfile
@@ -128,7 +131,11 @@ private fun BaseTachiyomiTheme(
     val appFontFamily = rememberAppFontFamily(appUiFontId)
     val coverTitleFontFamily = rememberAppFontFamily(coverTitleFontId)
     val typography = remember(appFontFamily) {
-        Typography().withDefaultFontFamily(appFontFamily)
+        if (appFontFamily == null) {
+            Typography().withRwibuIdentity()
+        } else {
+            Typography().withDefaultFontFamily(appFontFamily)
+        }
     }
 
     val auroraColors = AuroraColors.fromColorScheme(
@@ -148,6 +155,7 @@ private fun BaseTachiyomiTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             typography = typography,
+            shapes = rwibuShapes,
             content = content,
         )
     }
@@ -190,6 +198,14 @@ internal fun resolveEInkThemeIsDark(
         else -> isSystemDarkTheme
     }
 }
+
+private val rwibuShapes = Shapes(
+    extraSmall = RoundedCornerShape(3.dp),
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(14.dp),
+    extraLarge = RoundedCornerShape(20.dp),
+)
 
 private const val RIPPLE_DRAGGED_ALPHA = .1f
 private const val RIPPLE_FOCUSED_ALPHA = .1f

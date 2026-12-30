@@ -886,7 +886,7 @@ class AppModule(val app: Application) : InjektModule {
         addSingletonFactory { MangaDownloadProvider(app) }
         addSingletonFactory { MangaDownloadManager(app) }
         addSingletonFactory { DiscordPreferences(get()) }
-        addSingletonFactory { DiscordPresenceManager(get(), RealDiscordGatewayClient()) }
+        addSingletonFactory { DiscordPresenceManager(get(), RealDiscordGatewayClient(get<NetworkHelper>().client)) }
         addSingletonFactory { MangaDownloadCache(app) }
 
         addSingletonFactory { AnimeDownloadProvider(app) }

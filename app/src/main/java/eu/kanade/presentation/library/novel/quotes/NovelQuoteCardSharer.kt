@@ -114,17 +114,17 @@ private fun renderFallbackCard(model: NovelQuoteCardModel): Bitmap {
             serifQuote = true
         }
         NovelQuoteCardStyle.AURORA_GLASS -> {
-            bg = 0xFF0F1116.toInt()
-            ink = 0xFFEFE9E0.toInt()
-            faded = 0xFF8B96A8.toInt()
-            accent = 0xFF0095FF.toInt()
+            bg = 0xFF12100D.toInt()
+            ink = 0xFFF0EBE4.toInt()
+            faded = 0xFFC9C0B6.toInt()
+            accent = 0xFFE9A44C.toInt()
             serifQuote = true
         }
         NovelQuoteCardStyle.MINIMAL -> {
-            bg = 0xFF0A0C12.toInt()
-            ink = 0xFFF2F5FA.toInt()
-            faded = 0xFF94A3B8.toInt()
-            accent = 0xFF0095FF.toInt()
+            bg = 0xFF0C0A08.toInt()
+            ink = 0xFFF0EBE4.toInt()
+            faded = 0xFFC9C0B6.toInt()
+            accent = 0xFFE9A44C.toInt()
             serifQuote = false
         }
     }

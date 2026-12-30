@@ -33,7 +33,7 @@ class SettingsUiStyleTokensTest {
 
     @Test
     fun `aurora card border stays visible in light mode`() {
-        resolveAuroraCardBorderColor(AuroraColors.Light) shouldBe Color(0xFFD7E3F1)
+        resolveAuroraCardBorderColor(AuroraColors.Light) shouldBe AuroraColors.Light.divider
     }
 
     @Test

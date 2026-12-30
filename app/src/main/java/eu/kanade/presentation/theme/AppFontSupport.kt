@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.core.content.res.ResourcesCompat
+import com.rwibu.aurora.R
 import eu.kanade.presentation.reader.novel.NovelReaderFontOption
 import eu.kanade.presentation.reader.novel.NovelReaderFontSource
 import eu.kanade.presentation.reader.novel.buildNovelReaderFontCatalog
@@ -52,6 +53,27 @@ fun rememberAppFontFamily(
         resolveUiComposeFontFamily(font, typeface)
     }
 }
+
+private val RwibuSerifFontFamily = FontFamily(Font(R.font.domine))
+private val RwibuSansFontFamily = FontFamily(Font(R.font.open_sans))
+
+internal fun Typography.withRwibuIdentity(): Typography = copy(
+    displayLarge = displayLarge.copy(fontFamily = RwibuSerifFontFamily),
+    displayMedium = displayMedium.copy(fontFamily = RwibuSerifFontFamily),
+    displaySmall = displaySmall.copy(fontFamily = RwibuSerifFontFamily),
+    headlineLarge = headlineLarge.copy(fontFamily = RwibuSerifFontFamily),
+    headlineMedium = headlineMedium.copy(fontFamily = RwibuSerifFontFamily),
+    headlineSmall = headlineSmall.copy(fontFamily = RwibuSerifFontFamily),
+    titleLarge = titleLarge.copy(fontFamily = RwibuSerifFontFamily),
+    titleMedium = titleMedium.copy(fontFamily = RwibuSansFontFamily),
+    titleSmall = titleSmall.copy(fontFamily = RwibuSansFontFamily),
+    bodyLarge = bodyLarge.copy(fontFamily = RwibuSansFontFamily),
+    bodyMedium = bodyMedium.copy(fontFamily = RwibuSansFontFamily),
+    bodySmall = bodySmall.copy(fontFamily = RwibuSansFontFamily),
+    labelLarge = labelLarge.copy(fontFamily = RwibuSansFontFamily),
+    labelMedium = labelMedium.copy(fontFamily = RwibuSansFontFamily),
+    labelSmall = labelSmall.copy(fontFamily = RwibuSansFontFamily),
+)
 
 internal fun Typography.withDefaultFontFamily(
     fontFamily: FontFamily?,

@@ -21,7 +21,7 @@ internal suspend fun fetchDiscoveryMangaDetails(
         currentCoroutineContext().ensureActive()
         beforeFetch()
         source.getMangaUpdate(entry, emptyList(), fetchDetails = true, fetchChapters = false)
-    }.manga
+    }.manga()
     // Details DTOs (including LibGroup.Manga) do not have to populate the list URL.
     details.url = originalUrl
     if (runCatching { details.title }.getOrDefault("").isBlank() && !originalTitle.isNullOrBlank()) {

@@ -6,118 +6,104 @@ import androidx.compose.ui.graphics.Color
 
 internal object AuroraColorScheme : BaseColorScheme() {
 
-    // Aniview Premium color palette
-    val aniviewElectricBlue = Color(0xFF0095FF)
-    val aniviewCyan = Color(0xFF00E5FF)
-    val aniviewPurple = Color(0xFF7C4DFF)
-    val aniviewDarkBg = Color(0xFF0F1116)
-    val aniviewSurface = Color(0xFF1A1D23)
-    val aniviewGlow = Color(0xFF0095FF)
+    // RWibu simplified palette: warm neutral paper/ink with one amber accent.
+    val rwibuAccent = Color(0xFFE9A44C)
+    val rwibuAccentLight = Color(0xFFA84A00)
 
-    // Legacy Aurora colors (for backwards compatibility)
-    val auroraAccent = aniviewElectricBlue
-    val auroraAccentLight = Color(0xFF0076CB)
-
-    val auroraDarkBackground = aniviewDarkBg
-    val auroraDarkSurface = aniviewSurface
-    val auroraDarkGradientStart = Color(0xFF1e1b4b)
-    val auroraDarkGradientEnd = aniviewDarkBg
-
-    val auroraLightBackground = Color(0xFFf8fafc)
-    val auroraLightSurface = Color(0xFFffffff)
-    val auroraLightGradientStart = Color(0xFFe0e7ff)
-    val auroraLightGradientEnd = Color(0xFFf8fafc)
-
-    val auroraGlass = Color.White.copy(alpha = 0.22f)
-    val auroraGlassLight = Color(0x1A000000)
+    val rwibuInkBg = Color(0xFF12100D)
+    val rwibuInkSurface = Color(0xFF1A1714)
+    val rwibuPaper = Color(0xFFFAF7F2)
+    val rwibuSheet = Color(0xFFFFFFFF)
 
     override val darkScheme = darkColorScheme(
-        primary = aniviewElectricBlue,
-        onPrimary = Color.White,
-        primaryContainer = aniviewElectricBlue.copy(alpha = 0.2f),
-        onPrimaryContainer = aniviewElectricBlue,
+        primary = rwibuAccent,
+        onPrimary = Color(0xFF2A1700),
+        primaryContainer = Color(0xFF4A3110),
+        onPrimaryContainer = Color(0xFFFFE0BC),
 
-        secondary = aniviewCyan,
-        onSecondary = Color.Black,
-        secondaryContainer = Color(0xFF1e3a5f),
-        onSecondaryContainer = aniviewCyan,
+        secondary = Color(0xFFC4BCB2),
+        onSecondary = Color(0xFF2E2822),
+        secondaryContainer = Color(0xFF3B342D),
+        onSecondaryContainer = Color(0xFFEAE2D8),
 
-        tertiary = aniviewPurple,
-        onTertiary = Color.White,
-        tertiaryContainer = Color(0xFF311b92),
-        onTertiaryContainer = Color(0xFFb388ff),
+        tertiary = Color(0xFF9E968C),
+        onTertiary = Color(0xFF1C1917),
+        tertiaryContainer = Color(0xFF403A33),
+        onTertiaryContainer = Color(0xFFE6DFD5),
 
-        background = aniviewDarkBg,
-        onBackground = Color.White,
+        background = rwibuInkBg,
+        onBackground = Color(0xFFF0EBE4),
 
-        surface = aniviewSurface,
-        onSurface = Color.White,
-        surfaceVariant = Color(0xFF252931),
-        onSurfaceVariant = Color(0xFF94a3b8),
+        surface = rwibuInkSurface,
+        onSurface = Color(0xFFF0EBE4),
+        surfaceVariant = Color(0xFF28231E),
+        onSurfaceVariant = Color(0xFFC9C0B6),
 
-        surfaceContainerLowest = Color(0xFF0A0C0F),
-        surfaceContainerLow = Color(0xFF13151A),
-        surfaceContainer = aniviewSurface,
-        surfaceContainerHigh = Color(0xFF24272E),
-        surfaceContainerHighest = Color(0xFF2F3239),
+        surfaceContainerLowest = Color(0xFF0C0A08),
+        surfaceContainerLow = Color(0xFF15120F),
+        surfaceContainer = Color(0xFF1E1A16),
+        surfaceContainerHigh = Color(0xFF26211C),
+        surfaceContainerHighest = Color(0xFF2E2822),
 
-        outline = Color(0xFF334155),
-        outlineVariant = Color(0xFF1e293b),
+        outline = Color(0xFF978E84),
+        outlineVariant = Color(0xFF3D3630),
 
-        error = Color(0xFFf87171),
-        onError = Color.White,
-        errorContainer = Color(0xFF7f1d1d),
-        onErrorContainer = Color(0xFFfecaca),
+        error = Color(0xFFFFB4AB),
+        onError = Color(0xFF690005),
+        errorContainer = Color(0xFF93000A),
+        onErrorContainer = Color(0xFFFFDAD6),
 
-        inverseSurface = Color(0xFFe2e8f0),
-        inverseOnSurface = Color(0xFF1e293b),
-        inversePrimary = Color(0xFF0369a1),
+        inverseSurface = Color(0xFFF0EBE4),
+        inverseOnSurface = Color(0xFF1E1A16),
+        inversePrimary = rwibuAccentLight,
 
+        surfaceTint = rwibuAccent,
         scrim = Color.Black,
     )
 
     override val lightScheme = lightColorScheme(
-        primary = auroraAccentLight,
+        primary = rwibuAccentLight,
         onPrimary = Color.White,
-        primaryContainer = Color(0xFFe0f2fe),
-        onPrimaryContainer = Color(0xFF0c4a6e),
+        primaryContainer = Color(0xFFFFE7D1),
+        onPrimaryContainer = Color(0xFF331200),
 
-        secondary = auroraAccentLight,
+        secondary = Color(0xFF6B6259),
         onSecondary = Color.White,
-        secondaryContainer = Color(0xFFe0f2fe),
-        onSecondaryContainer = Color(0xFF0c4a6e),
+        secondaryContainer = Color(0xFFEDE6DD),
+        onSecondaryContainer = Color(0xFF221A14),
 
-        tertiary = Color(0xFF6366f1),
+        tertiary = Color(0xFF837A70),
         onTertiary = Color.White,
-        tertiaryContainer = Color(0xFFe0e7ff),
-        onTertiaryContainer = Color(0xFF3730a3),
+        tertiaryContainer = Color(0xFFEFEAE2),
+        onTertiaryContainer = Color(0xFF1D1712),
 
-        background = auroraLightBackground,
-        onBackground = Color(0xFF0f172a),
+        background = rwibuPaper,
+        onBackground = Color(0xFF1C1917),
 
-        surface = auroraLightSurface,
-        onSurface = Color(0xFF0f172a),
-        surfaceVariant = Color(0xFFf1f5f9),
-        onSurfaceVariant = Color(0xFF475569),
+        surface = rwibuSheet,
+        onSurface = Color(0xFF1C1917),
+        surfaceVariant = Color(0xFFF1EDE6),
+        onSurfaceVariant = Color(0xFF57534E),
 
         surfaceContainerLowest = Color.White,
-        surfaceContainerLow = Color(0xFFf8fafc),
-        surfaceContainer = Color(0xFFf1f5f9),
-        surfaceContainerHigh = Color(0xFFe2e8f0),
-        surfaceContainerHighest = Color(0xFFcbd5e1),
+        surfaceContainerLow = Color(0xFFFAF7F2),
+        surfaceContainer = Color(0xFFF4F0EA),
+        surfaceContainerHigh = Color(0xFFEDE8E0),
+        surfaceContainerHighest = Color(0xFFE6E1D8),
 
-        outline = Color(0xFFcbd5e1),
-        outlineVariant = Color(0xFFe2e8f0),
+        outline = Color(0xFF8A8178),
+        outlineVariant = Color(0xFFDDD6CC),
 
-        error = Color(0xFFdc2626),
+        error = Color(0xFFBA1A1A),
         onError = Color.White,
-        errorContainer = Color(0xFFfee2e2),
-        onErrorContainer = Color(0xFF991b1b),
+        errorContainer = Color(0xFFFFDAD6),
+        onErrorContainer = Color(0xFF410002),
 
-        inverseSurface = Color(0xFF1e293b),
-        inverseOnSurface = Color(0xFFf1f5f9),
-        inversePrimary = Color(0xFF7dd3fc),
+        inverseSurface = Color(0xFF302C28),
+        inverseOnSurface = Color(0xFFFAF7F2),
+        inversePrimary = rwibuAccent,
 
+        surfaceTint = rwibuAccentLight,
         scrim = Color.Black,
     )
 }

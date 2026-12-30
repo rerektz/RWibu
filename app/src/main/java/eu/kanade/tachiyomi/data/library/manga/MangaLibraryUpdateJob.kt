@@ -547,10 +547,10 @@ class MangaLibraryUpdateJob(private val context: Context, workerParams: WorkerPa
             fetchDetails = fetchDetails,
         )
         if (fetchDetails) {
-            updateManga.awaitUpdateFromSource(manga, update.manga, manualFetch = false, coverCache)
+            updateManga.awaitUpdateFromSource(manga, update.manga(), manualFetch = false, coverCache)
         }
 
-        val chapters = update.chapters
+        val chapters = update.chapters()
 
         // Get manga from database to account for if it was removed during the update and
         // to get latest data so it doesn't get overwritten later on

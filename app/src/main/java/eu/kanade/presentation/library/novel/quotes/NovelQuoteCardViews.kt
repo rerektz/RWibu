@@ -324,14 +324,14 @@ private fun AuroraGlassQuoteCard(
 ) {
     val colors = AuroraTheme.colors
     val accent = colors.accent
-    val bg1 = if (isDark) Color(0xFF12151D) else Color(0xFFEDF2FA)
-    val bg2 = if (isDark) Color(0xFF0F1116) else Color(0xFFDDE7F4)
+    val bg1 = if (isDark) Color(0xFF1A1714) else Color(0xFFF4F0EA)
+    val bg2 = if (isDark) Color(0xFF12100D) else Color(0xFFFAF7F2)
     val glow = accent.copy(alpha = if (isDark) 0.18f else 0.14f)
     val glass = if (isDark) Color.White.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.58f)
-    val quoteColor = if (isDark) Color(0xFFEFE9E0) else Color(0xFF1B2432)
-    val sec = if (isDark) Color(0xFF8B96A8) else Color(0xFF5C6B80)
-    val bookColor = if (isDark) Color(0xFFF4F1EA) else Color(0xFF10151F)
-    val inkBlot1 = (if (isDark) Color(0xFF94BEFF) else Color(0xFF0064C8))
+    val quoteColor = if (isDark) Color(0xFFF0EBE4) else Color(0xFF1C1917)
+    val sec = if (isDark) Color(0xFFC9C0B6) else Color(0xFF57534E)
+    val bookColor = if (isDark) Color(0xFFF0EBE4) else Color(0xFF1C1917)
+    val inkBlot1 = (if (isDark) Color(0xFFE9A44C) else Color(0xFFA84A00))
         .copy(alpha = if (isDark) 0.055f else 0.05f)
     val inkBlot2 = accent.copy(alpha = if (isDark) 0.05f else 0.06f)
     val borderStart = Color.White.copy(alpha = if (isDark) 0.40f else 0.90f)
@@ -579,9 +579,9 @@ private fun MinimalQuoteCard(
     isDark: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val bg = if (isDark) Color(0xFF0A0C12) else Color(0xFFFAF7F2)
-    val textColor = if (isDark) Color(0xFFF2F5FA) else Color(0xFF171A20)
-    val sec = if (isDark) Color(0xFF94A3B8) else Color(0xFF6E7480)
+    val bg = if (isDark) Color(0xFF0C0A08) else Color(0xFFFAF7F2)
+    val textColor = if (isDark) Color(0xFFF0EBE4) else Color(0xFF1C1917)
+    val sec = if (isDark) Color(0xFFC9C0B6) else Color(0xFF57534E)
     val accent = AuroraTheme.colors.accent
     val mark = accent.copy(alpha = if (isDark) 0.13f else 0.11f)
     val tight = model.needsAutofit

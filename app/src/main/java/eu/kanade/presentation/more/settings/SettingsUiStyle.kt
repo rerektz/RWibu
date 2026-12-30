@@ -198,7 +198,7 @@ internal fun resolveAuroraCardBorderColor(
         EInkProfile.OFF -> if (colors.isDark) {
             Color.Transparent
         } else {
-            Color(0xFFD7E3F1)
+            colors.divider
         }
     }
 }

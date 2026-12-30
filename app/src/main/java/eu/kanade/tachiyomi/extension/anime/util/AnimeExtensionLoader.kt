@@ -231,12 +231,21 @@ internal object AnimeExtensionLoader {
     fun loadExtensions(context: Context): List<AnimeLoadResult> {
         val pkgManager = context.packageManager
 
-        val installedPkgs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val rawInstalledPkgs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             pkgManager.getInstalledPackages(
                 PackageManager.PackageInfoFlags.of(PACKAGE_FLAGS.toLong()),
             )
         } else {
             pkgManager.getInstalledPackages(PACKAGE_FLAGS)
+        }
+        // Android 11 can return visibility-redacted entries (no reqFeatures) from
+        // getInstalledPackages; a direct getPackageInfo by name returns the full manifest.
+        val installedPkgs = rawInstalledPkgs.map { pkg ->
+            if (pkg.reqFeatures == null) {
+                runCatching { pkgManager.getPackageInfo(pkg.packageName, PACKAGE_FLAGS) }.getOrDefault(pkg)
+            } else {
+                pkg
+            }
         }
 
         val sharedExtPkgs = installedPkgs

@@ -252,7 +252,7 @@ private fun GlitchTitle(text: String, accent: Color, time: Float) {
         )
         Text(
             text = text,
-            color = Color(0xFF00E5FF).copy(alpha = 0.6f),
+            color = Color(0xFFE9A44C).copy(alpha = 0.6f),
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
             fontFamily = FontFamily.Monospace,
@@ -782,7 +782,7 @@ private fun GlitchLine(text: String, accent: Color, time: Float) {
         )
         Text(
             text = text,
-            color = Color(0xFF00E5FF).copy(alpha = 0.6f),
+            color = Color(0xFFE9A44C).copy(alpha = 0.6f),
             fontSize = 24.sp,
             fontWeight = FontWeight.Black,
             fontFamily = FontFamily.Monospace,

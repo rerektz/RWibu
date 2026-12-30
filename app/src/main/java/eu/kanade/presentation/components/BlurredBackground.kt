@@ -48,7 +48,7 @@ fun ScreenWithBlurredBackground(
             Box(
                 Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF0F1116)),
+                    .background(Color(0xFF12100D)),
             )
         }
 
@@ -76,7 +76,7 @@ fun ScreenWithGradientBackground(
         Box(
             Modifier
                 .fillMaxSize()
-                .background(Color(0xFF0F1116)),
+                .background(Color(0xFF12100D)),
         )
 
         content()

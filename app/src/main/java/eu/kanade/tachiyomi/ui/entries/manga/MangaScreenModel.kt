@@ -832,13 +832,13 @@ class MangaScreenModel(
         val state = successState ?: return
         val cacheKey = state.manga.id
         val cached = if (!manualFetch) recentMangaUpdateCache[cacheKey] else null
-        val update = if (cached != null) {
+        val resolved = if (cached != null) {
             cached
         } else {
-            val fresh = try {
+            try {
                 withIOContext {
                     sourceUpdateMutex.withLock {
-                        state.source.getMangaUpdateLocked(
+                        val update = state.source.getMangaUpdateLocked(
                             manga = MangaMemoRepairHelper.getOrRepairMangaRequest(
                                 state.manga,
                                 state.source,
@@ -848,21 +848,21 @@ class MangaScreenModel(
                             fetchDetails = true,
                             fetchChapters = true,
                         )
+                        SMangaUpdate(update.manga(), update.chapters())
                     }
                 }
             } catch (e: Throwable) {
                 handleSourceFetchError(state, e)
                 return
             }
-            // Only cache responses that actually carried details; failed/empty parses must
-            // not poison the cache.
-            if (fresh.manga.initialized) {
-                recentMangaUpdateCache.put(cacheKey, fresh)
-            }
-            fresh
         }
-        fetchMangaFromSource(manualFetch, prefetched = update)
-        fetchChaptersFromSource(manualFetch, prefetched = update)
+        // Only cache responses that actually carried details; failed/empty parses must
+        // not poison the cache.
+        if (cached == null && resolved.manga().initialized) {
+            recentMangaUpdateCache.put(cacheKey, resolved)
+        }
+        fetchMangaFromSource(manualFetch, prefetched = resolved)
+        fetchChaptersFromSource(manualFetch, prefetched = resolved)
     }
 
     /**
@@ -877,17 +877,18 @@ class MangaScreenModel(
             withIOContext {
                 // Combined API: unchanged for 1.4/1.5 extensions (its default calls
                 // getMangaDetails), and works for 1.6 extensions that only implement this one.
-                val networkManga = prefetched?.manga ?: sourceUpdateMutex.withLock {
+                val networkManga = prefetched?.manga?.invoke() ?: sourceUpdateMutex.withLock {
                     state.source.getMangaUpdateLocked(
                         manga = MangaMemoRepairHelper.getOrRepairMangaRequest(state.manga, state.source, updateManga),
                         chapters = emptyList(),
                         fetchDetails = true,
                         fetchChapters = false,
-                    ).manga
+                    ).manga()
                 }
-                val sourceRating = networkManga.rating.takeIf { it > 0f }
+                val ratingScore = networkManga.rating?.score
+                val sourceRating = ratingScore?.takeIf { it > 0 }?.let { it / 10f }
                 debugLog(
-                    "fetchMangaFromSource: source=${state.source.name} title=${networkManga.safeTitle().previewForLog()} rating=${networkManga.rating} desc=${networkManga.description.previewForLog()}",
+                    "fetchMangaFromSource: source=${state.source.name} title=${networkManga.safeTitle().previewForLog()} rating=$ratingScore desc=${networkManga.description.previewForLog()}",
                 )
                 updateManga.awaitUpdateFromSource(state.manga, networkManga, manualFetch)
                 refreshMangaSourceRating(
@@ -1340,13 +1341,13 @@ class MangaScreenModel(
                 val getStart = System.currentTimeMillis()
                 // Combined API: unchanged for 1.4/1.5 extensions, and the only entry point a
                 // 1.6 extension implements - calling getChapterList there throws.
-                val sourceChapters = prefetched?.chapters ?: sourceUpdateMutex.withLock {
+                val sourceChapters = prefetched?.chapters?.invoke() ?: sourceUpdateMutex.withLock {
                     state.source.getMangaUpdateLocked(
                         manga = MangaMemoRepairHelper.getOrRepairMangaRequest(state.manga, state.source, updateManga),
                         chapters = emptyList(),
                         fetchDetails = false,
                         fetchChapters = true,
-                    ).chapters
+                    ).chapters()
                 }
                 val getMs = System.currentTimeMillis() - getStart
                 logcat(LogPriority.DEBUG) {

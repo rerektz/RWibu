@@ -21,7 +21,7 @@ class AuroraTitleReadabilityTokensTest {
     @Test
     fun `light hero palette switches title and metadata to dark readable text`() {
         resolveAuroraHeroTitleColor(AuroraColors.Light) shouldBe AuroraColors.Light.textPrimary
-        resolveAuroraHeroPrimaryMetaColor(AuroraColors.Light) shouldBe Color(0xFF1E293B)
+        resolveAuroraHeroPrimaryMetaColor(AuroraColors.Light) shouldBe Color(0xFF57534E)
         resolveAuroraHeroSecondaryMetaColor(AuroraColors.Light) shouldBe AuroraColors.Light.textSecondary
     }
 
@@ -31,8 +31,8 @@ class AuroraTitleReadabilityTokensTest {
             colors = AuroraColors.Light,
             isActive = false,
         ) shouldBe AuroraHeroSecondaryButtonPalette(
-            containerColor = Color(0xFFFDFDFD),
-            borderColor = Color.Transparent,
+            containerColor = Color.White,
+            borderColor = AuroraColors.Light.divider,
             contentColor = AuroraColors.Light.textSecondary,
         )
     }

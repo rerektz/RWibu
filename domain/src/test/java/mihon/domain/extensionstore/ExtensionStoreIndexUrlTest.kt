@@ -5,6 +5,7 @@ import mihon.domain.extensionstore.model.ExtensionStore
 import mihon.domain.extensionstore.model.isExtensionStoreIndexUrl
 import mihon.domain.extensionstore.model.repoDisplayNameFallback
 import mihon.domain.extensionstore.model.toExtensionStoreBaseUrl
+import mihon.domain.extensionstore.model.toJsDelivrMirrorUrls
 import org.junit.jupiter.api.Test
 
 class ExtensionStoreIndexUrlTest {
@@ -58,6 +59,23 @@ class ExtensionStoreIndexUrlTest {
         "https://raw.githubusercontent.com/novelsourcery/extensions/repo/index.pb".repoDisplayNameFallback() shouldBe
             "novelsourcery/extensions"
         "https://github.com".repoDisplayNameFallback() shouldBe "github.com"
+    }
+
+    @Test
+    fun `jsdelivr mirror maps raw github urls including slashed branch names`() {
+        "https://raw.githubusercontent.com/rerektz/plugnovindo/plugins/v3.0.0/.dist/plugins.min.json"
+            .toJsDelivrMirrorUrls() shouldBe listOf(
+                "https://cdn.jsdelivr.net/gh/rerektz/plugnovindo@plugins/v3.0.0/.dist/plugins.min.json",
+            )
+        "https://raw.githubusercontent.com/rerektz/rwibu-anime-extensions/repo/index.min.json"
+            .toJsDelivrMirrorUrls() shouldBe listOf(
+                "https://cdn.jsdelivr.net/gh/rerektz/rwibu-anime-extensions@repo/index.min.json",
+            )
+        "https://github.com/yuzono/anime-repo/raw/repo/index.pb"
+            .toJsDelivrMirrorUrls() shouldBe listOf(
+                "https://cdn.jsdelivr.net/gh/yuzono/anime-repo@repo/index.pb",
+            )
+        "https://example.org/index.json".toJsDelivrMirrorUrls() shouldBe emptyList()
     }
 
     @Test

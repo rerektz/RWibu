@@ -10,19 +10,53 @@ class SMangaImpl : SManga {
 
     override lateinit var title: String
 
+    override var altTitles: List<String> = emptyList()
+
     override var artist: String? = null
 
     override var author: String? = null
 
     override var description: String? = null
 
+    private var parsedGenres: List<String>? = null
+
     override var genre: String? = null
+        set(value) {
+            field = value
+            parsedGenres = null
+        }
+
+    override var genres: List<String>
+        get() = parsedGenres ?: parseSourceGenres(genre).orEmpty()
+        set(value) {
+            // Keep the deprecated string in sync for consumers that only read `genre`.
+            genre = value.joinToString(", ")
+            parsedGenres = value
+        }
 
     override var status: Int = 0
 
-    override var rating: Float = -1f
+    override var rating: SManga.Rating? = null
 
     override var thumbnail_url: String? = null
+
+    override var banner: String? = null
+
+    override var language: String? = null
+
+    override var originalLanguage: String? = null
+
+    override var contentRating: SManga.ContentRating? = null
+
+    override var externalLinks: List<SManga.ExternalLink> = emptyList()
+
+    override var extraInfo: List<SManga.ExtraInfo> = emptyList()
+
+    override var trackers: Map<SManga.Tracker, String> = emptyMap()
+
+    override var stats: SManga.Stats = SManga.Stats()
+
+    override var readingMode: SManga.ReadingMode? = null
 
     override var update_strategy: UpdateStrategy = UpdateStrategy.ALWAYS_UPDATE
 

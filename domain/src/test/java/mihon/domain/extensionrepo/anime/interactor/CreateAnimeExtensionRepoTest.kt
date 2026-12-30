@@ -63,6 +63,43 @@ class CreateAnimeExtensionRepoTest {
     }
 
     @Test
+    fun `display name goes to the redirected store instead of a legacy placeholder`() = runTest {
+        val repository = mockk<AnimeExtensionStoreRepository>(relaxed = true)
+        val legacy = ExtensionStore(
+            indexUrl = "https://example.org/rwibu-anime-extensions/repo/repo.json",
+            name = "RWibu Anime",
+            badgeLabel = "RWibu Anime",
+            signingKey = "NO_SIGNING_KEY",
+            contact = ExtensionStore.Contact(website = "https://example.org", discord = null),
+            isLegacy = true,
+            extensionListUrl = null,
+        )
+        val redirected = ExtensionStore(
+            indexUrl = "https://github.com/yuzono/anime-repo/raw/repo/index.pb",
+            name = "Yuzono",
+            badgeLabel = "yuzono",
+            signingKey = "fingerprint",
+            contact = ExtensionStore.Contact(website = "https://yuzono.example", discord = null),
+            isLegacy = false,
+            extensionListUrl = null,
+        )
+        coEvery {
+            repository.insert("https://example.org/rwibu-anime-extensions/repo/index.min.json")
+        } returns Result.success(Unit)
+        coEvery { repository.getAll() } returnsMany listOf(listOf(legacy), listOf(legacy, redirected))
+        val interactor = CreateAnimeExtensionRepo(repository)
+
+        val result = interactor.await(
+            "https://example.org/rwibu-anime-extensions/repo/index.min.json",
+            "RWibu Anime",
+        )
+
+        result shouldBe CreateAnimeExtensionRepo.Result.Success
+        coVerify { repository.setCustomName(redirected.indexUrl, "RWibu Anime") }
+        coVerify(exactly = 0) { repository.setCustomName(legacy.indexUrl, any()) }
+    }
+
+    @Test
     fun `an unreachable repo is reported as an error without inserting a local fallback`() = runTest {
         val repository = mockk<AnimeExtensionStoreRepository>(relaxed = true)
         coEvery { repository.insert("https://example.org/repo/index.min.json") } returns Result.failure(

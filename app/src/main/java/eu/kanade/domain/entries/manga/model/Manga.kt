@@ -9,6 +9,7 @@ import tachiyomi.core.metadata.comicinfo.ComicInfo
 import tachiyomi.core.metadata.comicinfo.ComicInfoPublishingStatus
 import tachiyomi.domain.entries.manga.model.Manga
 import tachiyomi.domain.items.chapter.model.Chapter
+import kotlin.math.roundToInt
 
 // TODO: move these into the domain model
 val Manga.readingMode: Long
@@ -40,9 +41,11 @@ fun Manga.toSManga(): SManga = SManga.create().also {
     it.artist = artist
     it.author = author
     it.description = description
-    it.genre = genre.orEmpty().joinToString()
+    it.genres = genre.orEmpty()
     it.status = status.toInt()
     it.rating = rating.normalizeRating()
+        .takeIf { it >= 0f }
+        ?.let { SManga.Rating(score = (it * 100).roundToInt()) }
     it.thumbnail_url = thumbnailUrl
     it.initialized = initialized
     // Source-owned context: 1.6 extensions read e.g. a rotating slug back out of this.
@@ -65,13 +68,11 @@ fun Manga.copyFrom(other: SManga): Manga {
     val author = other.author ?: author
     val artist = other.artist ?: artist
     val description = other.description ?: description
-    val genres = if (other.genre != null) {
-        other.getGenres()
-    } else {
-        genre
-    }
+    val incomingGenres = other.genres
+    val genres = if (incomingGenres.isNotEmpty()) incomingGenres else genre
     val thumbnailUrl = other.thumbnail_url ?: thumbnailUrl
-    val rating = mergeRatings(current = rating, incoming = other.rating)
+    val incomingRating = other.rating?.let { (it.score / 100f).normalizeRating() } ?: UNKNOWN_RATING
+    val rating = mergeRatings(current = rating, incoming = incomingRating)
     return this.copy(
         author = author,
         artist = artist,
@@ -94,9 +95,9 @@ fun SManga.toDomainManga(sourceId: Long): Manga {
         artist = artist,
         author = author,
         description = description,
-        genre = getGenres(),
+        genre = genres,
         status = status.toLong(),
-        rating = rating.normalizeRating(),
+        rating = rating?.let { (it.score / 100f).normalizeRating() } ?: UNKNOWN_RATING,
         thumbnailUrl = thumbnail_url,
         updateStrategy = update_strategy,
         initialized = initialized,

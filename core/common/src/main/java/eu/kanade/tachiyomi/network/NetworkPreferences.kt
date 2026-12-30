@@ -13,7 +13,8 @@ class NetworkPreferences(
     }
 
     fun dohProvider(): Preference<Int> {
-        return preferenceStore.getInt("doh_provider", -1)
+        // On by default so ISP DNS filtering (Internet Positif) cannot hijack source/repo hosts.
+        return preferenceStore.getInt("doh_provider", PREF_DOH_CLOUDFLARE)
     }
 
     fun defaultUserAgent(): Preference<String> {

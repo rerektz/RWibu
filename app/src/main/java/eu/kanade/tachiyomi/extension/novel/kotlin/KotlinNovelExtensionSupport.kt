@@ -951,7 +951,7 @@ private open class KotlinMangaNovelSourceAdapter(
         return withMangaUpdateLock(manga.url) {
             (source as? MangaSource)
                 ?.getMangaUpdate(manga, emptyList(), fetchDetails = true, fetchChapters = false)
-                ?.manga
+                ?.manga?.invoke()
                 ?: source.getMangaDetails(manga)
         }.toNovel(source)
     }
@@ -961,7 +961,7 @@ private open class KotlinMangaNovelSourceAdapter(
         return withMangaUpdateLock(manga.url) {
             (source as? MangaSource)
                 ?.getMangaUpdate(manga, emptyList(), fetchDetails = false, fetchChapters = true)
-                ?.chapters
+                ?.chapters?.invoke()
                 ?: source.getChapterList(manga)
         }.map { it.toNovelChapter(source) }
     }

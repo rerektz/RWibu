@@ -201,7 +201,7 @@ class MangaExtensionApiTest {
         (1.5 in MangaExtensionLoader.SUPPORTED_LIB_VERSIONS) shouldBe true
         (1.6 in MangaExtensionLoader.SUPPORTED_LIB_VERSIONS) shouldBe true
         (1.3 in MangaExtensionLoader.SUPPORTED_LIB_VERSIONS) shouldBe false
-        (1.7 in MangaExtensionLoader.SUPPORTED_LIB_VERSIONS) shouldBe false
+        (1.7 in MangaExtensionLoader.SUPPORTED_LIB_VERSIONS) shouldBe true
     }
 
     @Test

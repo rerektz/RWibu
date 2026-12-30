@@ -85,7 +85,7 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 private fun headTextColor(isDark: Boolean): Color = if (isDark) Color(0xFFFAF5ED) else Color(0xFF2B1E0E)
-private fun quoteTextColor(isDark: Boolean): Color = if (isDark) Color(0xFFEFE9E0) else Color(0xFF1E293B)
+private fun quoteTextColor(isDark: Boolean): Color = if (isDark) Color(0xFFF0EBE4) else Color(0xFF1C1917)
 
 @Composable
 fun NovelQuotesLibraryContent(

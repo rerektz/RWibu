@@ -60,7 +60,7 @@ internal object MangaExtensionLoader {
     private const val METADATA_CONTENT_WARNING = "tachiyomix.contentWarning"
     private const val METADATA_EXTENSION_LIB = "tachiyomix.extensionLib"
     const val LIB_VERSION_MIN = 1.4
-    const val LIB_VERSION_MAX = 1.6
+    const val LIB_VERSION_MAX = 1.7
 
     /**
      * Accepted extensions-lib generations. Every published manga extension is still on 1.4 - the
@@ -68,7 +68,7 @@ internal object MangaExtensionLoader {
      * in use. The 1.6-only combined update API (getMangaUpdate) is deliberately NOT routed here:
      * no extension implements it, and the library update path would gain nothing but risk.
      */
-    val SUPPORTED_LIB_VERSIONS = listOf(1.4, 1.5, 1.6)
+    val SUPPORTED_LIB_VERSIONS = listOf(1.4, 1.5, 1.6, 1.7)
 
     @Suppress("DEPRECATION")
     private val PACKAGE_FLAGS = PackageManager.GET_CONFIGURATIONS or
@@ -236,19 +236,27 @@ internal object MangaExtensionLoader {
     fun loadMangaExtensions(context: Context): List<MangaLoadResult> {
         val pkgManager = context.packageManager
 
-        val installedPkgs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val rawInstalledPkgs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             pkgManager.getInstalledPackages(
                 PackageManager.PackageInfoFlags.of(PACKAGE_FLAGS.toLong()),
             )
         } else {
             pkgManager.getInstalledPackages(PACKAGE_FLAGS)
         }
+        // Android 11 can return visibility-redacted entries (no reqFeatures) from
+        // getInstalledPackages; a direct getPackageInfo by name returns the full manifest.
+        val installedPkgs = rawInstalledPkgs.map { pkg ->
+            if (pkg.reqFeatures == null) {
+                runCatching { pkgManager.getPackageInfo(pkg.packageName, PACKAGE_FLAGS) }.getOrDefault(pkg)
+            } else {
+                pkg
+            }
+        }
 
         val sharedExtPkgs = installedPkgs
             .asSequence()
             .filter { isPackageAnExtension(it) }
             .map { MangaExtensionInfo(packageInfo = it, isShared = true) }
-
         val privateExtPkgs = getPrivateExtensionDir(context)
             .listFiles()
             ?.asSequence()

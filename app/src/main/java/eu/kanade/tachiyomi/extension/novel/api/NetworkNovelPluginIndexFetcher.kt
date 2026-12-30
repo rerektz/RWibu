@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.network.awaitSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import mihon.domain.extensionstore.model.toJsDelivrMirrorUrls
 import okhttp3.OkHttpClient
 
 class NetworkNovelPluginIndexFetcher(
@@ -14,7 +15,7 @@ class NetworkNovelPluginIndexFetcher(
     override suspend fun fetch(repoUrl: String): String {
         return withContext(Dispatchers.IO) {
             val baseUrl = repoUrl.trimEnd('/')
-            val candidates = if (
+            val directCandidates = if (
                 baseUrl.endsWith(".json", ignoreCase = true) ||
                 baseUrl.endsWith(".pb", ignoreCase = true)
             ) {
@@ -28,6 +29,7 @@ class NetworkNovelPluginIndexFetcher(
                     "$baseUrl/index.min.json",
                 )
             }
+            val candidates = directCandidates.flatMap { listOf(it) + it.toJsDelivrMirrorUrls() }
 
             var lastError: Exception? = null
 

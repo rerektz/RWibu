@@ -860,7 +860,7 @@ private fun CipherSigilEffect(
                     ),
                 ),
                 shadow = Shadow(
-                    color = Color(0xFF00E5FF).copy(alpha = 0.5f),
+                    color = Color(0xFFE9A44C).copy(alpha = 0.5f),
                     blurRadius = 8f,
                 ),
             ),
@@ -1344,7 +1344,7 @@ internal fun NicknameBadgeDecorator(
                     val tilt3 = 1.35f // ~77 deg Vertical-ish
 
                     // Atom model colors (Cyan, Green-Teal, Electric Green)
-                    val orbitColor1 = Color(0xFF00E5FF)
+                    val orbitColor1 = Color(0xFFE9A44C)
                     val orbitColor2 = Color(0xFF00FFCC)
                     val orbitColor3 = Color(0xFF00FF66)
 

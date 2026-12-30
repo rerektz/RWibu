@@ -24,7 +24,7 @@ class MangaRatingPolicyTest {
             rating = -1f,
         )
 
-        local.toSManga().rating shouldBe -1f
+        local.toSManga().rating shouldBe null
     }
 
     @Test
@@ -61,7 +61,7 @@ class MangaRatingPolicyTest {
         return SManga.create().apply {
             url = "/manga"
             title = "Title"
-            this.rating = rating
+            this.rating = rating.takeIf { it >= 0f }?.let { SManga.Rating(score = (it * 10).toInt()) }
         }
     }
 }

@@ -13,6 +13,44 @@ class ChapterImpl : Chapter {
     override lateinit var name: String
 
     override var scanlator: String? = null
+        set(value) {
+            field = value
+            explicitScanlators = null
+        }
+
+    private var explicitScanlators: List<String>? = null
+
+    override var scanlators: List<String>
+        get() = explicitScanlators ?: listOfNotNull(scanlator)
+        set(value) {
+            scanlator = value.joinToString(", ").takeIf { it.isNotEmpty() }
+            explicitScanlators = value
+        }
+
+    override var thumbnail: eu.kanade.tachiyomi.source.model.SChapter.Thumbnail? = null
+
+    override var volume: String? = null
+
+    private var explicitNumber: String? = null
+
+    override var number: String?
+        get() = explicitNumber ?: chapter_number.takeIf { it >= 0f }?.toString()
+        set(value) {
+            explicitNumber = value
+            value?.toFloatOrNull()?.let { chapter_number = it }
+        }
+
+    override var language: String? = null
+
+    override var contentAccess: eu.kanade.tachiyomi.source.model.SChapter.ContentAccess =
+        eu.kanade.tachiyomi.source.model.SChapter.ContentAccess.Open
+
+    override var note: String? = null
+
+    override var stats: eu.kanade.tachiyomi.source.model.SChapter.Stats =
+        eu.kanade.tachiyomi.source.model.SChapter.Stats()
+
+    override var hasMusic: Boolean = false
 
     override var read: Boolean = false
 

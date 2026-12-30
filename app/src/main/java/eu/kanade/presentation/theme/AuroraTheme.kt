@@ -103,24 +103,13 @@ data class AuroraColors(
 
                     val effectiveSurface = if (isDark && isAmoled) {
                         Color(0xFF0C0C0C)
+                    } else if (isDark) {
+                        colorScheme.surface
                     } else {
-                        effectiveBackground // Используем тот же цвет, что и background для блендинга
+                        effectiveBackground
                     }
 
-                    // Generate gradient colors based on theme's primary color
-                    val gradientStart = if (isDark) {
-                        if (isAmoled) {
-                            // AMOLED: subtle tint on near-black
-                            colorScheme.primary.copy(alpha = 0.08f).compositeOver(Color(0xFF050508))
-                        } else {
-                            // Regular dark: blend primary with background
-                            colorScheme.primary.copy(alpha = 0.15f).compositeOver(effectiveBackground)
-                        }
-                    } else {
-                        // Light: gentle tint on light background
-                        colorScheme.primary.copy(alpha = 0.12f).compositeOver(effectiveBackground)
-                    }
-
+                    val gradientStart = effectiveBackground
                     val gradientEnd = effectiveBackground
 
                     AuroraColors(
@@ -131,18 +120,14 @@ data class AuroraColors(
                         gradientStart = gradientStart,
                         gradientEnd = gradientEnd,
                         glass = if (isDark) {
-                            Color.White.copy(alpha = 0.22f)
+                            Color.White.copy(alpha = 0.10f)
                         } else {
-                            Color(0xE6FFFFFF)
+                            Color(0xF2FFFFFF)
                         },
                         textPrimary = colorScheme.onBackground,
                         textSecondary = colorScheme.onSurfaceVariant,
                         textOnAccent = colorScheme.onPrimary,
-                        cardBackground = if (isDark) {
-                            Color.White.copy(alpha = 0.12f)
-                        } else {
-                            colorScheme.surfaceContainerHigh
-                        },
+                        cardBackground = colorScheme.surfaceContainerHigh,
                         divider = if (isDark) colorScheme.outlineVariant else colorScheme.outlineVariant,
                         eInkProfile = EInkProfile.OFF,
                         isDark = isDark,
@@ -170,25 +155,25 @@ data class AuroraColors(
 
         // Legacy static instances for backwards compatibility and previews
         val Dark = AuroraColors(
-            accent = AuroraColorScheme.aniviewElectricBlue,
-            accentVariant = AuroraColorScheme.aniviewElectricBlue,
-            background = AuroraColorScheme.aniviewDarkBg,
-            surface = AuroraColorScheme.aniviewDarkBg,
-            gradientStart = AuroraColorScheme.auroraDarkGradientStart,
-            gradientEnd = AuroraColorScheme.aniviewDarkBg,
-            glass = Color.White.copy(alpha = 0.22f),
-            textPrimary = Color.White,
-            textSecondary = Color.White.copy(alpha = 0.7f),
-            textOnAccent = Color.White,
-            cardBackground = Color.White.copy(alpha = 0.12f),
-            divider = Color.White.copy(alpha = 0.1f),
+            accent = AuroraColorScheme.rwibuAccent,
+            accentVariant = AuroraColorScheme.rwibuAccent,
+            background = AuroraColorScheme.rwibuInkBg,
+            surface = AuroraColorScheme.rwibuInkSurface,
+            gradientStart = AuroraColorScheme.rwibuInkBg,
+            gradientEnd = AuroraColorScheme.rwibuInkBg,
+            glass = Color.White.copy(alpha = 0.10f),
+            textPrimary = Color(0xFFF0EBE4),
+            textSecondary = Color(0xFFC9C0B6),
+            textOnAccent = Color(0xFF2A1700),
+            cardBackground = Color(0xFF26211C),
+            divider = Color(0xFF3D3630),
             eInkProfile = EInkProfile.OFF,
             isDark = true,
             isEInk = false,
             isAmoled = false,
-            progressCyan = AuroraColorScheme.aniviewCyan,
-            glowEffect = AuroraColorScheme.aniviewGlow,
-            gradientPurple = AuroraColorScheme.aniviewPurple,
+            progressCyan = AuroraColorScheme.rwibuAccent,
+            glowEffect = AuroraColorScheme.rwibuAccent,
+            gradientPurple = Color(0xFFC4BCB2),
             // Semantic colors - dark theme
             success = Color(0xFF4ADE80),
             warning = Color(0xFFFBBF24),
@@ -198,25 +183,25 @@ data class AuroraColors(
         )
 
         val Light = AuroraColors(
-            accent = AuroraColorScheme.auroraAccentLight,
-            accentVariant = AuroraColorScheme.auroraAccentLight,
-            background = AuroraColorScheme.auroraLightBackground,
-            surface = AuroraColorScheme.auroraLightSurface,
-            gradientStart = Color(0xFFF2F2F5),
-            gradientEnd = AuroraColorScheme.auroraLightBackground,
-            glass = Color(0xE6FFFFFF),
-            textPrimary = Color(0xFF0f172a),
-            textSecondary = Color(0xFF475569),
+            accent = AuroraColorScheme.rwibuAccentLight,
+            accentVariant = AuroraColorScheme.rwibuAccentLight,
+            background = AuroraColorScheme.rwibuPaper,
+            surface = AuroraColorScheme.rwibuSheet,
+            gradientStart = AuroraColorScheme.rwibuPaper,
+            gradientEnd = AuroraColorScheme.rwibuPaper,
+            glass = Color(0xF2FFFFFF),
+            textPrimary = Color(0xFF1C1917),
+            textSecondary = Color(0xFF57534E),
             textOnAccent = Color.White,
-            cardBackground = Color(0xFFF0F2F4),
-            divider = Color(0xFFD0D4D8),
+            cardBackground = Color(0xFFEDE8E0),
+            divider = Color(0xFFDDD6CC),
             eInkProfile = EInkProfile.OFF,
             isDark = false,
             isEInk = false,
             isAmoled = false,
-            progressCyan = AuroraColorScheme.aniviewCyan,
-            glowEffect = AuroraColorScheme.aniviewElectricBlue,
-            gradientPurple = Color(0xFF6366f1), // ignored in light mode, overridden by accent/tertiary
+            progressCyan = AuroraColorScheme.rwibuAccentLight,
+            glowEffect = AuroraColorScheme.rwibuAccentLight,
+            gradientPurple = Color(0xFF6B6259),
             // Semantic colors - light theme
             success = Color(0xFF22C55E),
             warning = Color(0xFFF59E0B),

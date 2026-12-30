@@ -40,9 +40,9 @@ fun Modifier.auroraHeaderIconSurface(
     // Glass fill color with scroll densification
     val glassColor = if (useDarkLens) {
         if (isPosterMode) {
-            Color(0xFF161922).copy(alpha = 0.85f)
+            Color(0xFF1A1714).copy(alpha = 0.85f)
         } else {
-            Color(0xFF161922).copy(alpha = 0.70f + 0.18f * density)
+            Color(0xFF1A1714).copy(alpha = 0.70f + 0.18f * density)
         }
     } else {
         if (isPosterMode) {

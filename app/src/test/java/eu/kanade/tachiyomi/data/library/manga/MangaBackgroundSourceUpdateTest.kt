@@ -28,8 +28,8 @@ class MangaBackgroundSourceUpdateTest {
             source.fetchMangaLibraryUpdate(manga, fetchDetails = false)
         }
 
-        update.manga.url shouldBe "/test/background-entry"
-        update.chapters.map { it.url } shouldBe listOf("/test/background-entry/chapter-1")
+        update.manga().url shouldBe "/test/background-entry"
+        update.chapters().map { it.url } shouldBe listOf("/test/background-entry/chapter-1")
     }
 
     @Test
@@ -41,8 +41,8 @@ class MangaBackgroundSourceUpdateTest {
             source.fetchMangaLibraryUpdate(manga, fetchDetails = true)
         }
 
-        update.manga.url shouldBe "/test/background-entry"
-        update.chapters.map { it.url } shouldBe listOf("/test/background-entry/chapter-1")
+        update.manga().url shouldBe "/test/background-entry"
+        update.chapters().map { it.url } shouldBe listOf("/test/background-entry/chapter-1")
     }
 
     @Test

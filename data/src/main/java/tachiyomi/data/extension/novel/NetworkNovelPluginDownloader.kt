@@ -3,10 +3,12 @@ package tachiyomi.data.extension.novel
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.network.awaitSuccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import logcat.logcat
+import mihon.domain.extensionstore.model.toJsDelivrMirrorUrls
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -18,45 +20,44 @@ class NetworkNovelPluginDownloader(
 ) : NovelPluginDownloader {
     override suspend fun download(url: String): ByteArray {
         return withContext(Dispatchers.IO) {
-            try {
-                client.newCall(GET(url)).awaitSuccess().use { response ->
-                    val bytes = response.body.bytes()
-                    if (bytes.isEmpty()) {
-                        throw NovelPluginInstallException.DownloadFailed(url, "empty body")
+            var lastError: Throwable? = null
+            for (candidate in listOf(url) + url.toJsDelivrMirrorUrls()) {
+                try {
+                    return@withContext client.newCall(GET(candidate)).awaitSuccess().use { response ->
+                        val bytes = response.body.bytes()
+                        if (bytes.isEmpty()) {
+                            throw NovelPluginInstallException.DownloadFailed(candidate, "empty body")
+                        }
+                        if (bytes.size > MAX_PLUGIN_SIZE_BYTES) {
+                            throw NovelPluginInstallException.DownloadFailed(
+                                candidate,
+                                "too large: ${bytes.size} bytes (limit $MAX_PLUGIN_SIZE_BYTES)",
+                            )
+                        }
+                        bytes
                     }
-                    if (bytes.size > MAX_PLUGIN_SIZE_BYTES) {
-                        throw NovelPluginInstallException.DownloadFailed(
-                            url,
-                            "too large: ${bytes.size} bytes (limit $MAX_PLUGIN_SIZE_BYTES)",
-                        )
-                    }
-                    bytes
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    lastError = e
                 }
-            } catch (e: NovelPluginInstallException.DownloadFailed) {
-                logcat(LogPriority.WARN) { "Novel plugin download failed reason=${e.reason} url=$url" }
-                throw e
-            } catch (e: HttpException) {
-                val failure = NovelPluginInstallException.DownloadFailed(url, "http ${e.code}", e)
-                logcat(LogPriority.WARN) { "Novel plugin download failed reason=http ${e.code} url=$url" }
-                throw failure
-            } catch (e: SSLException) {
-                val failure = NovelPluginInstallException.DownloadFailed(url, "tls", e)
-                logcat(LogPriority.WARN) { "Novel plugin download failed reason=tls url=$url" }
-                throw failure
-            } catch (e: SocketTimeoutException) {
-                val failure = NovelPluginInstallException.DownloadFailed(url, "timeout", e)
-                logcat(LogPriority.WARN) { "Novel plugin download failed reason=timeout url=$url" }
-                throw failure
-            } catch (e: UnknownHostException) {
-                val failure = NovelPluginInstallException.DownloadFailed(url, "network unavailable", e)
-                logcat(LogPriority.WARN) { "Novel plugin download failed reason=network unavailable url=$url" }
-                throw failure
-            } catch (e: IOException) {
-                val failure = NovelPluginInstallException.DownloadFailed(url, "io", e)
-                logcat(LogPriority.WARN) { "Novel plugin download failed reason=io url=$url" }
-                throw failure
             }
+            throw classifyFailure(url, lastError ?: IOException("download failed"))
         }
+    }
+
+    private fun classifyFailure(url: String, e: Throwable): NovelPluginInstallException.DownloadFailed {
+        val failure = when (e) {
+            is NovelPluginInstallException.DownloadFailed -> return e
+            is HttpException -> NovelPluginInstallException.DownloadFailed(url, "http ${e.code}", e)
+            is SSLException -> NovelPluginInstallException.DownloadFailed(url, "tls", e)
+            is SocketTimeoutException -> NovelPluginInstallException.DownloadFailed(url, "timeout", e)
+            is UnknownHostException -> NovelPluginInstallException.DownloadFailed(url, "network unavailable", e)
+            is IOException -> NovelPluginInstallException.DownloadFailed(url, "io", e)
+            else -> NovelPluginInstallException.DownloadFailed(url, e.message ?: "unknown", e)
+        }
+        logcat(LogPriority.WARN) { "Novel plugin download failed reason=${failure.reason} url=$url" }
+        return failure
     }
 
     private companion object {

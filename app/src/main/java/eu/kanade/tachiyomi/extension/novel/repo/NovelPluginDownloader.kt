@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.extension.novel.repo
 
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.awaitSuccess
+import kotlinx.coroutines.CancellationException
+import mihon.domain.extensionstore.model.toJsDelivrMirrorUrls
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.util.lang.withIOContext
 
@@ -23,8 +25,18 @@ class NovelPluginDownloader(
     }
 
     private suspend fun fetchBytes(url: String): ByteArray {
-        return client.newCall(GET(url))
-            .awaitSuccess()
-            .use { response -> response.body.bytes() }
+        var lastError: Exception? = null
+        for (candidate in listOf(url) + url.toJsDelivrMirrorUrls()) {
+            try {
+                return client.newCall(GET(candidate))
+                    .awaitSuccess()
+                    .use { response -> response.body.bytes() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                lastError = e
+            }
+        }
+        throw lastError!!
     }
 }
